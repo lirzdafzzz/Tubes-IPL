@@ -1,0 +1,41 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('tb_produk', function (Blueprint $table) {
+            $table->id('id_produk');
+            $table->unsignedBigInteger('id_penjual');
+            $table->string('nama_produk');
+            $table->string('kategori');
+            $table->string('ukuran');
+            $table->string('warna');
+            $table->decimal('harga', 10, 2);
+            $table->integer('stok');
+            $table->text('deskripsi');
+            $table->string('gambar')->nullable();
+            $table->string('status')->default('active');
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('tb_produk');
+    }
+};
