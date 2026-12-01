@@ -1,280 +1,112 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CHO & CO - Fashion Store</title>
+    <title>Fashion Store</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
         body {
-            margin: 0;
-            background: #f1eeeb;
             font-family: Arial, sans-serif;
+            background: #fff;
         }
 
-        .top-line {
-            height: 18px;
-            background: #91cce0;
-        }
-
-        .header {
-            padding: 18px 25px 10px;
-            display: flex;
-            align-items: center;
-            gap: 30px;
-        }
-
-        .logo {
-            width: 165px;
-            font-size: 35px;
-            font-weight: 900;
-            color: #78a44a;
-            line-height: 1;
-            letter-spacing: -3px;
-        }
-
-        .logo span {
-            color: #e99a36;
-        }
-
-        .search-box {
-            flex: 1;
-            display: flex;
-            border: 2px solid #c87935;
-            border-radius: 30px;
-            overflow: hidden;
-            background: #f8f5f2;
-            height: 46px;
-        }
-
-        .search-box input {
-            flex: 1;
-            border: none;
-            outline: none;
-            background: transparent;
-            padding: 0 20px;
-            font-size: 16px;
-        }
-
-        .search-box button {
-            width: 48px;
-            border: none;
-            background: #d77b13;
-            color: white;
-            font-size: 21px;
-        }
-
-        .header-icons {
-            display: flex;
-            align-items: center;
-            gap: 25px;
-            color: #3974a3;
-            white-space: nowrap;
-        }
-
-        .header-icons a {
-            color: #3974a3;
-            text-decoration: none;
-            font-size: 17px;
-        }
-
-        .header-icons i {
-            font-size: 20px;
-        }
-
-        .category-menu {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            padding: 15px;
-            border-bottom: 1px solid #e7d9ca;
-        }
-
-        .category-menu a {
-            color: #a9562c;
-            text-decoration: none;
-            font-size: 17px;
-            font-weight: 500;
-        }
-
-        .category-circles {
-            display: flex;
-            justify-content: center;
-            gap: 65px;
-            padding: 25px 0;
-        }
-
-        .circle {
-            width: 68px;
-            height: 68px;
-            border-radius: 50%;
-            background: #ffdb00;
-        }
-
-        .banner {
-            max-width: 1120px;
-            height: 390px;
-            margin: 0 auto 35px;
-            position: relative;
-            overflow: hidden;
-            background: #80b8d0;
-        }
-
-        .banner img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center 45%;
-        }
-
-        .banner-content {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-            color: #ffda50;
-            text-shadow: 1px 2px 4px #555;
-        }
-
-        .banner-content h1 {
-            font-size: 65px;
-            line-height: 0.95;
-            font-weight: 900;
-            font-style: italic;
-        }
-
-        .banner-content p {
-            color: white;
-            font-size: 18px;
+        .navbar-brand {
+            font-weight: bold;
             letter-spacing: 2px;
         }
 
-        .shop-button {
-            background: white;
-            color: #333;
-            border: none;
-            border-radius: 30px;
-            padding: 12px 28px;
+        .hero {
+            background: #f3e9e5;
+            padding: 75px 40px;
+            border-radius: 12px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
             font-weight: bold;
         }
 
-        .arrow {
-            position: absolute;
-            top: 45%;
-            right: 15px;
-            color: #2876ae;
-            font-size: 45px;
-        }
-
-        @media (max-width: 768px) {
-            .header {
-                flex-wrap: wrap;
-                gap: 12px;
-            }
-
-            .logo {
-                width: 100%;
-            }
-
-            .category-menu {
-                gap: 15px;
-                flex-wrap: wrap;
-            }
-
-            .category-menu a {
-                font-size: 13px;
-            }
-
-            .category-circles {
-                gap: 15px;
-            }
-
-            .circle {
-                width: 45px;
-                height: 45px;
-            }
-
-            .banner {
-                height: 260px;
-                margin: 0 12px;
-            }
-
-            .banner-content h1 {
-                font-size: 38px;
-            }
+        .category-card {
+            background: #f5f1ef;
+            padding: 45px 15px;
+            text-align: center;
+            border-radius: 10px;
+            font-weight: bold;
         }
     </style>
 </head>
 
 <body>
 
-<div class="top-line"></div>
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm py-3">
+    <div class="container">
+        <a class="navbar-brand" href="/">FASHION STORE</a>
 
-<header class="header">
-    <div class="logo">
-        CHO<span>&</span>CO
+        <div class="d-flex gap-3 align-items-center">
+            <a href="/" class="text-dark text-decoration-none">Beranda</a>
+            <a href="#" class="text-dark text-decoration-none">Wanita</a>
+            <a href="#" class="text-dark text-decoration-none">Pria</a>
+            <a href="#" class="text-dark text-decoration-none">Aksesoris</a>
+        </div>
+
+        <form class="d-flex mx-3">
+            <input class="form-control" type="search" placeholder="Cari produk...">
+        </form>
+
+        <div class="d-flex gap-3">
+            <a href="#" class="text-dark text-decoration-none">👤</a>
+            <a href="#" class="text-dark text-decoration-none">🛒</a>
+        </div>
     </div>
-
-    <form class="search-box" action="/" method="GET">
-        <input type="search" name="search" placeholder="It's Match Day!">
-        <button type="submit">
-            <i class="bi bi-search"></i>
-        </button>
-    </form>
-
-    <div class="header-icons">
-        <a href="#"><i class="bi bi-person-fill"></i> Log in</a>
-        <a href="#"><i class="bi bi-heart"></i></a>
-        <a href="#"><i class="bi bi-bag"></i></a>
-    </div>
-</header>
-
-<nav class="category-menu">
-    <a href="#">WANITA</a>
-    <a href="#">PRIA</a>
-    <a href="#">SPORTS</a>
-    <a href="#">ANAK</a>
-    <a href="#">LUXURY</a>
-    <a href="#">BEAUTY</a>
 </nav>
 
-<section class="category-circles">
-    <div class="circle"></div>
-    <div class="circle"></div>
-    <div class="circle"></div>
-    <div class="circle"></div>
-    <div class="circle"></div>
-</section>
+<div class="container mt-4">
 
-<section class="banner">
+    <section class="hero">
+        <div class="row align-items-center">
+            <div class="col-md-7">
+                <h1>Temukan Gaya Terbaikmu</h1>
+                <p class="mt-3">
+                    Lengkapi penampilanmu dengan koleksi fashion
+                    terbaru dan pilihan terbaik.
+                </p>
+                <a href="#kategori" class="btn btn-dark mt-2">
+                    Jelajahi Sekarang
+                </a>
+            </div>
+            <div class="col-md-5 text-center">
+                <h2>NEW COLLECTION</h2>
+                <p>Fashion & Lifestyle</p>
+            </div>
+        </div>
+    </section>
 
-    <img
-        src="https://cdn.shopify.com/s/files/1/1370/5159/files/AUS-Desktop-Homepage_01_1500x.progressive.jpg?v=1629700238"
-        alt="Summer Fashion Collection"
-    >
+    <section id="kategori" class="mt-5">
+        <h3 class="fw-bold mb-4">Kategori Unggulan</h3>
 
-    <div class="banner-content">
-        <h1>NEW<br>& NOW</h1>
-        <p>UPGRADE YOUR<br>SUMMER WARDROBE</p>
-        <button class="shop-button">
-            SHOP NOW &gt;
-        </button>
-    </div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="category-card">Fashion Wanita</div>
+            </div>
 
-    <div class="arrow">
-        <i class="bi bi-chevron-right"></i>
-    </div>
+            <div class="col-md-4">
+                <div class="category-card">Fashion Pria</div>
+            </div>
 
-</section>
+            <div class="col-md-4">
+                <div class="category-card">Aksesoris</div>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<footer class="text-center py-4 mt-5 bg-light">
+    <p class="mb-0">© 2026 Fashion Store</p>
+</footer>
 
 </body>
 </html>
