@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" width="600" height="720">
+  <rect width="600" height="720" fill="#f3efe9"/>
+  <rect x="40" y="40" width="520" height="640" rx="24" fill="#ffffff" stroke="#e3d6c8" stroke-width="2"/>
+  <circle cx="300" cy="280" r="110" fill="#f5e6d3"/>
+  <path d="M235 245 L300 215 L365 245 L350 345 L250 345 Z" fill="#c87935" opacity="0.85"/>
+  <rect x="278" y="205" width="44" height="22" rx="11" fill="#78a44a"/>
+  <text x="300" y="470" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#3974a3">CHO &amp; CO</text>
+  <text x="300" y="510" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#8b7355">Fashion Product Image</text>
+</svg>
