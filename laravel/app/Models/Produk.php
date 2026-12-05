@@ -8,4 +8,31 @@ use Illuminate\Database\Eloquent\Model;
 class Produk extends Model
 {
     use HasFactory;
+
+    protected $table = 'tb_produk';
+
+    protected $primaryKey = 'id_produk';
+
+    protected $fillable = [
+        'id_penjual',
+        'nama_produk',
+        'kategori',
+        'ukuran',
+        'warna',
+        'harga',
+        'stok',
+        'deskripsi',
+        'gambar',
+        'status',
+    ];
+
+    public function itemKeranjangs()
+    {
+        return $this->hasMany(ItemKeranjang::class, 'id_produk', 'id_produk');
+    }
+
+    public function detailPesanans()
+    {
+        return $this->hasMany(DetailPesanan::class, 'id_produk', 'id_produk');
+    }
 }
