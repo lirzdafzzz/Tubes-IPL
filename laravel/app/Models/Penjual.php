@@ -8,4 +8,15 @@ use Illuminate\Database\Eloquent\Model;
 class Penjual extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'id_user',
+        'nama_toko',
+        'deskripsi_toko',
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'id_user');
+    }
 }

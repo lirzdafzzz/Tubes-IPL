@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -6,24 +7,26 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
     public function up()
     {
         Schema::create('pembayarans', function (Blueprint $table) {
             $table->id();
+
+            // Relasi ke tabel pesanans
+            $table->foreignId('id_pesanan')
+                  ->unique()
+                  ->constrained('pesanans')
+                  ->cascadeOnDelete();
+
+            $table->string('metode_pembayaran');
+            $table->string('status_pembayaran')->default('pending');
+            $table->dateTime('tanggal_bayar')->nullable();
+            $table->string('bukti_bayar')->nullable();
+
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
     public function down()
     {
         Schema::dropIfExists('pembayarans');

@@ -21,6 +21,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'status',
+        'foto',
     ];
 
     /**
@@ -41,4 +44,19 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    public function pembeli()
+    {
+        return $this->hasOne(Pembeli::class, 'id_user');
+    }
+
+    public function penjual()
+    {
+        return $this->hasOne(Penjual::class, 'id_user');
+    }
+
+    public function admin()
+    {
+        return $this->hasOne(Admin::class, 'id_user');
+    }
 }
