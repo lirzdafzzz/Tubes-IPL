@@ -23,6 +23,28 @@
         object-fit: cover;
     }
 
+    .gallery-thumb {
+        width: 68px;
+        height: 82px;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 2px solid transparent;
+        padding: 0;
+        background: #f8f5f2;
+        cursor: pointer;
+    }
+
+    .gallery-thumb.active,
+    .gallery-thumb:hover {
+        border-color: #d77b13;
+    }
+
+    .gallery-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
     .option-chip {
         border: 1px solid #d4c3b0;
         background: #fff;
@@ -69,11 +91,24 @@
 
 <div class="detail-card p-3 p-md-4 shadow-sm mb-4">
     <div class="row g-4 align-items-start">
-        <!-- GAMBAR PRODUK -->
+        <!-- GALERI GAMBAR PRODUK -->
         <div class="col-md-5">
-            <div class="detail-image-box border">
-                <img src="{{ $produk->gambar_url }}" alt="{{ $produk->nama_produk }}">
+            <div class="detail-image-box border mb-2">
+                <img id="main-gallery-image" src="{{ $produk->gambar_url }}" alt="{{ $produk->nama_produk }}">
             </div>
+            @if (!empty($galeri) && count($galeri) > 1)
+                <div class="d-flex gap-2 flex-wrap">
+                    @foreach ($galeri as $idx => $imgUrl)
+                        <button
+                            type="button"
+                            class="gallery-thumb {{ $idx === 0 ? 'active' : '' }}"
+                            data-gallery-src="{{ $imgUrl }}"
+                            aria-label="Lihat gambar {{ $idx + 1 }}">
+                            <img src="{{ $imgUrl }}" alt="Thumbnail {{ $idx + 1 }}">
+                        </button>
+                    @endforeach
+                </div>
+            @endif
         </div>
 
         <!-- INFO DETAIL PRODUK -->
@@ -158,6 +193,31 @@
                 <p class="mb-0 text-secondary" style="white-space: pre-line;">{{ $produk->deskripsi }}</p>
             </div>
 
+            <!-- CEK STOK & JUMLAH -->
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                <div class="small fw-semibold text-uppercase text-muted">Jumlah:</div>
+                <div class="input-group input-group-sm" style="width: 130px;">
+                    <button type="button" class="btn btn-outline-secondary" id="qty-minus" @disabled($produk->stok <= 0)>-</button>
+                    <input
+                        type="number"
+                        id="qty-input"
+                        class="form-control text-center"
+                        value="{{ $produk->stok > 0 ? 1 : 0 }}"
+                        min="{{ $produk->stok > 0 ? 1 : 0 }}"
+                        max="{{ $produk->stok }}"
+                        data-max-stok="{{ $produk->stok }}"
+                        @disabled($produk->stok <= 0)>
+                    <button type="button" class="btn btn-outline-secondary" id="qty-plus" @disabled($produk->stok <= 0)>+</button>
+                </div>
+                <span id="stok-check-msg" class="small {{ $produk->stok > 0 ? 'text-success' : 'text-danger' }}">
+                    @if ($produk->stok > 0)
+                        Stok siap dikirim (maks. {{ $produk->stok }} pcs)
+                    @else
+                        Maaf, stok tidak mencukupi
+                    @endif
+                </span>
+            </div>
+
             <div class="d-flex flex-wrap gap-2 align-items-center">
                 <button
                     type="button"
@@ -173,13 +233,16 @@
             </div>
             <div id="keranjang-feedback" class="small text-muted mt-2 d-none">
                 <i class="bi bi-info-circle me-1"></i>
-                Varian dipilih (<span id="summary-varian"></span>). Fitur keranjang akan aktif penuh setelah modul cart-checkout digabungkan.
+                Varian dipilih (<span id="summary-varian"></span>). Fitur keranjang siap terhubung dengan modul cart-checkout.
             </div>
         </div>
     </div>
 </div>
 
-<!-- KOLOM REVIEW -->
+<!-- SLOT REVIEW DARI F6 -->
+@if (View::exists('reviews.partials.product_reviews'))
+    @include('reviews.partials.product_reviews', ['produk' => $produk])
+@else
 <div class="detail-card p-3 p-md-4 shadow-sm mb-4" id="review-section">
     <div class="row g-4">
         <div class="col-lg-5">
@@ -286,6 +349,7 @@
         </div>
     </div>
 </div>
+@endif
 
 @if ($produkTerkait->isNotEmpty())
     <section class="mt-4">
@@ -311,6 +375,17 @@
 
 @push('scripts')
 <script>
+    const mainGallery = document.getElementById('main-gallery-image');
+    document.querySelectorAll('.gallery-thumb').forEach(thumb => {
+        thumb.addEventListener('click', () => {
+            document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+            thumb.classList.add('active');
+            if (mainGallery) {
+                mainGallery.src = thumb.getAttribute('data-gallery-src');
+            }
+        });
+    });
+
     document.querySelectorAll('[data-option-group]').forEach(group => {
         const groupName = group.getAttribute('data-option-group');
         const label = document.getElementById(`selected-${groupName}-label`);
@@ -326,15 +401,57 @@
         });
     });
 
+    const qtyInput = document.getElementById('qty-input');
+    const qtyMinus = document.getElementById('qty-minus');
+    const qtyPlus = document.getElementById('qty-plus');
+    const stokMsg = document.getElementById('stok-check-msg');
     const btnKeranjang = document.getElementById('btn-keranjang-info');
+
+    function validateQty() {
+        if (!qtyInput) return;
+        const maxStok = parseInt(qtyInput.getAttribute('data-max-stok') || '0', 10);
+        let val = parseInt(qtyInput.value || '1', 10);
+        if (isNaN(val) || val < 1) val = maxStok > 0 ? 1 : 0;
+
+        if (maxStok <= 0 || val > maxStok) {
+            if (stokMsg) {
+                stokMsg.textContent = `Maaf, stok tidak mencukupi (tersedia ${maxStok} pcs)`;
+                stokMsg.className = 'small text-danger fw-semibold';
+            }
+            if (btnKeranjang) btnKeranjang.disabled = true;
+        } else {
+            if (stokMsg) {
+                stokMsg.textContent = `Stok siap dikirim (maks. ${maxStok} pcs)`;
+                stokMsg.className = 'small text-success';
+            }
+            if (btnKeranjang) btnKeranjang.disabled = false;
+        }
+    }
+
+    qtyMinus?.addEventListener('click', () => {
+        const cur = parseInt(qtyInput.value || '1', 10);
+        if (cur > 1) qtyInput.value = cur - 1;
+        validateQty();
+    });
+
+    qtyPlus?.addEventListener('click', () => {
+        const cur = parseInt(qtyInput.value || '1', 10);
+        const maxStok = parseInt(qtyInput.getAttribute('data-max-stok') || '0', 10);
+        if (cur < maxStok) qtyInput.value = cur + 1;
+        validateQty();
+    });
+
+    qtyInput?.addEventListener('input', validateQty);
+
     if (btnKeranjang) {
         btnKeranjang.addEventListener('click', () => {
             const uk = document.getElementById('selected-ukuran-label')?.textContent || '-';
             const wr = document.getElementById('selected-warna-label')?.textContent || '-';
+            const qty = qtyInput?.value || '1';
             const summary = document.getElementById('summary-varian');
             const feedback = document.getElementById('keranjang-feedback');
             if (summary && feedback) {
-                summary.textContent = `Ukuran ${uk}, Warna ${wr}`;
+                summary.textContent = `Ukuran ${uk}, Warna ${wr}, Jumlah ${qty}`;
                 feedback.classList.remove('d-none');
             }
         });

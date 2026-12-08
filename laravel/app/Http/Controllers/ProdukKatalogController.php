@@ -48,18 +48,18 @@ class ProdukKatalogController extends Controller
     }
 
     /**
-     * Display detailed information and reviews for a product.
+     * Display detailed information, gallery, size options, stock check, and reviews for a product.
      */
     public function show(Produk $produk): View
     {
-        abort_if($produk->status !== Produk::STATUS_ACTIVE, 404);
+        abort_if($produk->status !== Produk::STATUS_DISETUJUI, 404);
 
         $produk->load(['penjual', 'reviews'])
             ->loadCount('reviews')
             ->loadAvg('reviews', 'rating');
 
         $produkTerkait = Produk::query()
-            ->active()
+            ->approved()
             ->where('kategori', $produk->kategori)
             ->where('id_produk', '!=', $produk->id_produk)
             ->with('penjual')
@@ -67,9 +67,22 @@ class ProdukKatalogController extends Controller
             ->limit(4)
             ->get();
 
+        $galeri = array_values(array_unique([
+            $produk->gambar_url,
+            asset('images/demo/placeholder-product.svg'),
+        ]));
+
+        $stokStatus = match (true) {
+            $produk->stok <= 0 => 'habis',
+            $produk->stok <= 5 => 'menipis',
+            default => 'tersedia',
+        };
+
         return view('katalog.show', [
             'produk' => $produk,
             'produkTerkait' => $produkTerkait,
+            'galeri' => $galeri,
+            'stokStatus' => $stokStatus,
         ]);
     }
 
