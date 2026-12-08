@@ -31,7 +31,7 @@ class ProdukKatalogController extends Controller
         ]);
 
         $produks = Produk::query()
-            ->active()
+            ->approved()
             ->with('penjual')
             ->withCount('reviews')
             ->withAvg('reviews', 'rating')

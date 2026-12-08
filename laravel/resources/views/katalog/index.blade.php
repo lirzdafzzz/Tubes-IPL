@@ -59,7 +59,7 @@
     <div>
         <h1 class="h3 fw-bold mb-1">Katalog Produk Fashion</h1>
         <p class="text-muted mb-0">
-            Menampilkan {{ $produks->total() }} produk pilihan
+            Menampilkan {{ $produks->total() }} produk terverifikasi (disetujui)
             @if (!empty($filters['kategori']))
                 dalam kategori <strong>{{ $filters['kategori'] }}</strong>
             @endif
