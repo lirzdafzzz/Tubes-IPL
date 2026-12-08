@@ -15,7 +15,9 @@ return new class extends Migration
     {
         Schema::create('tb_produk', function (Blueprint $table) {
             $table->id('id_produk');
-            $table->unsignedBigInteger('id_penjual');
+            $table->foreignId('id_penjual')
+                  ->constrained('penjuals')
+                  ->cascadeOnDelete();
             $table->string('nama_produk');
             $table->string('kategori');
             $table->string('ukuran');

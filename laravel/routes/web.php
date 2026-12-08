@@ -4,7 +4,10 @@ use App\Http\Controllers\PenjualDashboardController;
 use App\Http\Controllers\PenjualProdukController;
 use App\Http\Controllers\ProdukKatalogController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\PaymentMethodController;
 
+// Halaman utama
 Route::get('/', function () {
     return view('home');
 })->name('home');
@@ -29,3 +32,21 @@ Route::prefix('penjual')->name('penjual.')->group(function () {
     Route::patch('/produks/{produk}/stok', [PenjualProdukController::class, 'updateStok'])->name('produks.update-stok');
     Route::delete('/produks/{produk}', [PenjualProdukController::class, 'destroy'])->name('produks.destroy');
 });
+
+// Fitur login
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'showLoginForm'])
+        ->name('login');
+
+    Route::post('/login', [LoginController::class, 'login'])
+        ->name('login.process');
+});
+
+// Logout
+Route::post('/logout', [LoginController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+// Fitur metode pembayaran
+Route::get('/pembayaran', [PaymentMethodController::class, 'index'])
+    ->name('pembayaran.index');
