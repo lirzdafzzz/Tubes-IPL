@@ -2,8 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Models\DetailPesanan;
+use App\Models\Notifikasi;
 use App\Models\Pembeli;
 use App\Models\Penjual;
+use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\Review;
 use App\Models\User;
@@ -239,6 +242,72 @@ class ProdukDemoSeeder extends Seeder
                     ]
                 );
             }
+        }
+
+        // Seed contoh pesanan masuk & pendapatan untuk statistik Dashboard Penjual
+        $demoBuyerUser = User::firstOrCreate(
+            ['email' => 'nadia-putri@buyer.choco.test'],
+            [
+                'name' => 'Nadia Putri',
+                'password' => Hash::make('password'),
+            ]
+        );
+        $demoBuyer = Pembeli::firstOrCreate(['id_user' => $demoBuyerUser->id]);
+
+        $studioProduct1 = Produk::where('id_penjual', $studio->id)->where('status', Produk::STATUS_DISETUJUI)->first();
+        $studioProduct2 = Produk::where('id_penjual', $studio->id)->where('status', Produk::STATUS_DISETUJUI)->skip(1)->first();
+        $urbanProduct = Produk::where('id_penjual', $urban->id)->where('status', Produk::STATUS_DISETUJUI)->first();
+
+        if (Pesanan::count() === 0 && $studioProduct1 && $studioProduct2) {
+            $pesanan1 = Pesanan::create([
+                'id_pembeli' => $demoBuyer->id,
+                'tanggal_pesan' => now()->subDays(2),
+                'status_pesanan' => 'diproses',
+                'total_harga' => ($studioProduct1->harga * 2) + $studioProduct2->harga,
+                'alamat_pengiriman' => 'Jl. Merdeka No. 12, Bandung',
+            ]);
+
+            DetailPesanan::create([
+                'id_pesanan' => $pesanan1->id,
+                'id_produk' => $studioProduct1->id_produk,
+                'jumlah' => 2,
+                'harga_satuan' => $studioProduct1->harga,
+            ]);
+
+            DetailPesanan::create([
+                'id_pesanan' => $pesanan1->id,
+                'id_produk' => $studioProduct2->id_produk,
+                'jumlah' => 1,
+                'harga_satuan' => $studioProduct2->harga,
+            ]);
+
+            if ($urbanProduct) {
+                $pesanan2 = Pesanan::create([
+                    'id_pembeli' => $demoBuyer->id,
+                    'tanggal_pesan' => now()->subDay(),
+                    'status_pesanan' => 'selesai',
+                    'total_harga' => $urbanProduct->harga,
+                    'alamat_pengiriman' => 'Jl. Sudirman No. 88, Jakarta',
+                ]);
+
+                DetailPesanan::create([
+                    'id_pesanan' => $pesanan2->id,
+                    'id_produk' => $urbanProduct->id_produk,
+                    'jumlah' => 1,
+                    'harga_satuan' => $urbanProduct->harga,
+                ]);
+            }
+        }
+
+        // Seed notifikasi penolakan untuk produk ditolak
+        if (Notifikasi::where('id_user', $studioUser->id)->count() === 0) {
+            Notifikasi::create([
+                'id_user' => $studioUser->id,
+                'jenis_notifikasi' => 'moderasi_produk',
+                'isi_pesan' => 'Produk "Chino Relaxed Trouser" ditolak oleh Admin. Alasan: Foto produk belum menampilkan detail bahan dan tabel ukuran lengkap. Mohon lengkapi deskripsi serta unggah foto lebih jelas.',
+                'status_baca' => false,
+                'tanggal_kirim' => now()->subDay(),
+            ]);
         }
     }
 }

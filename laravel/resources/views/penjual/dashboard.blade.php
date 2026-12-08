@@ -5,17 +5,20 @@
 @section('content')
 @include('penjual.partials.topbar')
 
-<!-- RINGKASAN PRODUK (KPI CARDS) -->
+<!-- STATISTIK UTAMA DASHBOARD PENJUAL -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
         <div class="card h-100 border-0 shadow-sm" style="border-radius: 14px;">
             <div class="card-body">
-                <div class="small text-muted fw-semibold mb-1">Total Produk</div>
+                <div class="small text-muted fw-semibold mb-1">
+                    <i class="bi bi-box-seam me-1 text-primary"></i>Jumlah Produk
+                </div>
                 <div class="h2 fw-bold mb-1">{{ $ringkasan['total_produk'] }}</div>
-                <div class="small text-success">
-                    <i class="bi bi-check-circle me-1"></i>{{ $ringkasan['produk_aktif'] }} aktif
-                    @if ($ringkasan['produk_nonaktif'] > 0)
-                        <span class="text-muted">• {{ $ringkasan['produk_nonaktif'] }} nonaktif</span>
+                <div class="small text-muted">
+                    <span class="text-success fw-semibold">{{ $ringkasan['produk_disetujui'] }} disetujui</span> •
+                    <span class="text-warning fw-semibold">{{ $ringkasan['produk_menunggu'] }} menunggu</span>
+                    @if ($ringkasan['produk_ditolak'] > 0)
+                        • <span class="text-danger fw-semibold">{{ $ringkasan['produk_ditolak'] }} ditolak</span>
                     @endif
                 </div>
             </div>
@@ -25,21 +28,14 @@
     <div class="col-6 col-lg-3">
         <div class="card h-100 border-0 shadow-sm" style="border-radius: 14px;">
             <div class="card-body">
-                <div class="small text-muted fw-semibold mb-1">Total Unit Stok</div>
-                <div class="h2 fw-bold mb-1">{{ number_format($ringkasan['total_stok'], 0, ',', '.') }}</div>
-                <div class="small text-muted">Seluruh produk di toko Anda</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-6 col-lg-3">
-        <div class="card h-100 border-0 shadow-sm" style="border-radius: 14px;">
-            <div class="card-body">
-                <div class="small text-muted fw-semibold mb-1">Stok Perlu Perhatian</div>
-                <div class="h2 fw-bold mb-1 text-warning">{{ $ringkasan['stok_menipis'] + $ringkasan['stok_habis'] }}</div>
+                <div class="small text-muted fw-semibold mb-1">
+                    <i class="bi bi-exclamation-triangle me-1 text-warning"></i>Stok Menipis (&le; 5)
+                </div>
+                <div class="h2 fw-bold mb-1 text-warning">{{ $ringkasan['stok_menipis_total'] }}</div>
                 <div class="small text-muted">
-                    {{ $ringkasan['stok_menipis'] }} menipis (&le; 5) •
+                    {{ $ringkasan['stok_menipis'] }} menipis •
                     <span class="text-danger fw-semibold">{{ $ringkasan['stok_habis'] }} habis</span>
+                    (Total: {{ number_format($ringkasan['total_stok'], 0, ',', '.') }} unit)
                 </div>
             </div>
         </div>
@@ -48,34 +44,48 @@
     <div class="col-6 col-lg-3">
         <div class="card h-100 border-0 shadow-sm" style="border-radius: 14px;">
             <div class="card-body">
-                <div class="small text-muted fw-semibold mb-1">Estimasi Nilai Stok</div>
-                <div class="h4 fw-bold mb-1 text-primary">
-                    Rp {{ number_format($ringkasan['nilai_inventaris'], 0, ',', '.') }}
+                <div class="small text-muted fw-semibold mb-1">
+                    <i class="bi bi-bag-check me-1 text-info"></i>Pesanan Masuk
                 </div>
-                <div class="small text-muted">Akumulasi harga &times; stok</div>
+                <div class="h2 fw-bold mb-1 text-dark">{{ number_format($ringkasan['pesanan_masuk'], 0, ',', '.') }}</div>
+                <div class="small text-muted">Pesanan aktif untuk produk toko Anda</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm" style="border-radius: 14px;">
+            <div class="card-body">
+                <div class="small text-muted fw-semibold mb-1">
+                    <i class="bi bi-cash-stack me-1 text-success"></i>Pendapatan
+                </div>
+                <div class="h4 fw-bold mb-1 text-success">
+                    Rp {{ number_format($ringkasan['pendapatan'], 0, ',', '.') }}
+                </div>
+                <div class="small text-muted">Total penjualan produk toko</div>
             </div>
         </div>
     </div>
 </div>
 
 <div class="row g-4">
-    <!-- PRODUK STOK MENIPIS / NONAKTIF -->
+    <!-- PRODUK PERLU PERHATIAN (STOK <= 5 ATAU DITOLAK ADMIN) -->
     <div class="col-lg-8">
         <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
             <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
                 <h2 class="h6 fw-bold mb-0">
                     <i class="bi bi-exclamation-triangle text-warning me-1"></i>
-                    Produk Perlu Kelola Stok / Status
+                    Produk Perlu Perhatian (Stok &le; 5 / Ditolak Admin)
                 </h2>
                 <a href="{{ route('penjual.produks.index') }}" class="small text-decoration-none fw-semibold">
-                    Lihat Semua Produk &rarr;
+                    Kelola Semua Produk &rarr;
                 </a>
             </div>
             <div class="card-body p-0">
                 @if ($produkPerluPerhatian->isEmpty())
                     <div class="p-4 text-center text-muted">
                         <i class="bi bi-check2-all fs-3 text-success d-block mb-1"></i>
-                        Semua produk Anda aktif dan memiliki stok aman (&gt; 5 unit).
+                        Semua produk Anda memiliki stok aman (&gt; 5 unit) dan tidak ada yang ditolak Admin.
                     </div>
                 @else
                     <div class="table-responsive">
@@ -83,8 +93,8 @@
                             <thead class="table-light small">
                                 <tr>
                                     <th>Produk</th>
-                                    <th>Kategori</th>
-                                    <th style="width: 240px;">Update Cepat Stok &amp; Status</th>
+                                    <th>Status</th>
+                                    <th style="width: 190px;">Update Stok</th>
                                     <th class="text-end">Aksi</th>
                                 </tr>
                             </thead>
@@ -93,27 +103,31 @@
                                     <tr>
                                         <td>
                                             <div class="fw-semibold">{{ $produk->nama_produk }}</div>
-                                            <div class="small text-muted">{{ $produk->formatted_harga }}</div>
+                                            <div class="small text-muted">{{ $produk->kategori }} • {{ $produk->formatted_harga }}</div>
+                                            @if ($produk->status === \App\Models\Produk::STATUS_DITOLAK && $produk->alasan_penolakan)
+                                                <div class="small text-danger mt-1">
+                                                    <strong>Ditolak:</strong> {{ $produk->alasan_penolakan }}
+                                                </div>
+                                            @endif
                                         </td>
-                                        <td><span class="badge text-bg-light border">{{ $produk->kategori }}</span></td>
+                                        <td>
+                                            <span class="badge {{ $produk->status_badge_class }}">{{ $produk->status_label }}</span>
+                                        </td>
                                         <td>
                                             <form action="{{ route('penjual.produks.update-stok', $produk) }}" method="POST" class="d-flex gap-1 align-items-center">
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="number" name="stok" value="{{ $produk->stok }}" min="0"
                                                        class="form-control form-control-sm" style="width: 72px;" aria-label="Stok">
-                                                <select name="status" class="form-select form-select-sm" style="width: 96px;" aria-label="Status">
-                                                    <option value="active" @selected($produk->status === 'active')>Aktif</option>
-                                                    <option value="inactive" @selected($produk->status !== 'active')>Nonaktif</option>
-                                                </select>
-                                                <button type="submit" class="btn btn-sm btn-outline-primary" title="Simpan">
+                                                <button type="submit" class="btn btn-sm btn-outline-primary" title="Simpan stok">
                                                     <i class="bi bi-check-lg"></i>
                                                 </button>
                                             </form>
                                         </td>
                                         <td class="text-end">
-                                            <a href="{{ route('penjual.produks.edit', $produk) }}" class="btn btn-sm btn-outline-secondary">
-                                                Edit
+                                            <a href="{{ route('penjual.produks.edit', $produk) }}"
+                                               class="btn btn-sm {{ $produk->status === \App\Models\Produk::STATUS_DITOLAK ? 'btn-warning fw-semibold' : 'btn-outline-secondary' }}">
+                                                {{ $produk->status === \App\Models\Produk::STATUS_DITOLAK ? 'Revisi' : 'Edit' }}
                                             </a>
                                         </td>
                                     </tr>
@@ -126,8 +140,49 @@
         </div>
     </div>
 
-    <!-- RINGKASAN PER KATEGORI & PRODUK TERBARU -->
+    <!-- NOTIFIKASI MODERASI & RINGKASAN KATEGORI -->
     <div class="col-lg-4 vstack gap-4">
+        <div class="card border-0 shadow-sm" style="border-radius: 14px;">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="bi bi-bell me-1 text-warning"></i> Notifikasi Moderasi
+                </h2>
+                @php
+                    $unreadCount = $notifikasis->where('status_baca', false)->count();
+                @endphp
+                @if ($unreadCount > 0)
+                    <span class="badge text-bg-danger">{{ $unreadCount }} baru</span>
+                @endif
+            </div>
+            <div class="card-body">
+                @if ($notifikasis->isEmpty())
+                    <p class="text-muted small mb-0">Belum ada notifikasi moderasi dari Admin.</p>
+                @else
+                    <div class="vstack gap-2">
+                        @foreach ($notifikasis as $notif)
+                            <div class="p-2 rounded border {{ $notif->status_baca ? 'bg-white' : 'bg-warning-subtle border-warning' }}">
+                                <div class="small mb-1">{{ $notif->isi_pesan }}</div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-muted" style="font-size: 11px;">
+                                        {{ ($notif->tanggal_kirim ?? $notif->created_at)?->format('d M Y H:i') }}
+                                    </span>
+                                    @if (! $notif->status_baca)
+                                        <form action="{{ route('penjual.notifikasis.read', $notif) }}" method="POST">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 11px;">
+                                                Tandai dibaca
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
+
         <div class="card border-0 shadow-sm" style="border-radius: 14px;">
             <div class="card-header bg-white border-bottom py-3">
                 <h2 class="h6 fw-bold mb-0">
@@ -146,35 +201,6 @@
                                     <span class="small text-muted ms-1">({{ $kat->jumlah_produk }} produk)</span>
                                 </div>
                                 <span class="badge text-bg-secondary">{{ $kat->total_stok }} stok</span>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-            </div>
-        </div>
-
-        <div class="card border-0 shadow-sm" style="border-radius: 14px;">
-            <div class="card-header bg-white border-bottom py-3">
-                <h2 class="h6 fw-bold mb-0">
-                    <i class="bi bi-clock-history me-1 text-success"></i> Produk Terbaru Ditambahkan
-                </h2>
-            </div>
-            <div class="card-body">
-                @if ($produkTerbaru->isEmpty())
-                    <p class="text-muted small mb-0">Belum ada produk. Mulai tambahkan produk pertama Anda.</p>
-                @else
-                    <div class="vstack gap-2">
-                        @foreach ($produkTerbaru as $item)
-                            <div class="d-flex align-items-center justify-content-between gap-2 pb-2 border-bottom">
-                                <div class="text-truncate">
-                                    <div class="small fw-semibold text-truncate">{{ $item->nama_produk }}</div>
-                                    <div class="small text-muted">
-                                        {{ $item->formatted_harga }} • Stok: {{ $item->stok }}
-                                    </div>
-                                </div>
-                                <a href="{{ route('penjual.produks.edit', $item) }}" class="btn btn-sm btn-light border">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
                             </div>
                         @endforeach
                     </div>

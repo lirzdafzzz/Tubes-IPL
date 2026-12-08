@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Notifikasi;
 use App\Models\Penjual;
 use App\Models\Produk;
 use App\Support\SellerContext;
@@ -13,23 +14,38 @@ use Illuminate\View\View;
 class PenjualDashboardController extends Controller
 {
     /**
-     * Display seller dashboard with product summary metrics.
+     * Display seller dashboard with statistics: product count, low stock (<= 5), incoming orders, and revenue.
      */
     public function index(): View
     {
         $penjual = SellerContext::current();
         $baseQuery = Produk::ownedBy($penjual->id);
 
+        $orderBase = DB::table('detail_pesanans')
+            ->join('tb_produk', 'detail_pesanans.id_produk', '=', 'tb_produk.id_produk')
+            ->join('pesanans', 'detail_pesanans.id_pesanan', '=', 'pesanans.id')
+            ->where('tb_produk.id_penjual', $penjual->id)
+            ->whereNotIn('pesanans.status_pesanan', ['dibatalkan', 'cancelled', 'batal']);
+
+        $pesananMasuk = (clone $orderBase)
+            ->distinct('detail_pesanans.id_pesanan')
+            ->count('detail_pesanans.id_pesanan');
+
+        $pendapatan = (float) (clone $orderBase)
+            ->selectRaw('COALESCE(SUM(detail_pesanans.jumlah * detail_pesanans.harga_satuan), 0) as total')
+            ->value('total');
+
         $ringkasan = [
             'total_produk' => (clone $baseQuery)->count(),
-            'produk_aktif' => (clone $baseQuery)->where('status', Produk::STATUS_ACTIVE)->count(),
-            'produk_nonaktif' => (clone $baseQuery)->where('status', '!=', Produk::STATUS_ACTIVE)->count(),
+            'produk_disetujui' => (clone $baseQuery)->where('status', Produk::STATUS_DISETUJUI)->count(),
+            'produk_menunggu' => (clone $baseQuery)->where('status', Produk::STATUS_MENUNGGU)->count(),
+            'produk_ditolak' => (clone $baseQuery)->where('status', Produk::STATUS_DITOLAK)->count(),
             'total_stok' => (int) (clone $baseQuery)->sum('stok'),
+            'stok_menipis_total' => (clone $baseQuery)->where('stok', '<=', 5)->count(),
             'stok_menipis' => (clone $baseQuery)->whereBetween('stok', [1, 5])->count(),
             'stok_habis' => (clone $baseQuery)->where('stok', '<=', 0)->count(),
-            'nilai_inventaris' => (float) (clone $baseQuery)
-                ->selectRaw('COALESCE(SUM(harga * stok), 0) as total')
-                ->value('total'),
+            'pesanan_masuk' => $pesananMasuk,
+            'pendapatan' => $pendapatan,
         ];
 
         $kategoriRingkasan = Produk::ownedBy($penjual->id)
@@ -41,15 +57,15 @@ class PenjualDashboardController extends Controller
         $produkPerluPerhatian = Produk::ownedBy($penjual->id)
             ->where(function ($q) {
                 $q->where('stok', '<=', 5)
-                    ->orWhere('status', '!=', Produk::STATUS_ACTIVE);
+                    ->orWhere('status', Produk::STATUS_DITOLAK);
             })
             ->orderBy('stok', 'asc')
             ->limit(6)
             ->get();
 
-        $produkTerbaru = Produk::ownedBy($penjual->id)
-            ->withCount('reviews')
-            ->orderByDesc('id_produk')
+        $notifikasis = Notifikasi::where('id_user', $penjual->id_user)
+            ->orderByDesc('tanggal_kirim')
+            ->orderByDesc('id')
             ->limit(5)
             ->get();
 
@@ -60,7 +76,7 @@ class PenjualDashboardController extends Controller
             'ringkasan' => $ringkasan,
             'kategoriRingkasan' => $kategoriRingkasan,
             'produkPerluPerhatian' => $produkPerluPerhatian,
-            'produkTerbaru' => $produkTerbaru,
+            'notifikasis' => $notifikasis,
         ]);
     }
 
