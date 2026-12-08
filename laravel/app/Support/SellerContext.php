@@ -3,7 +3,9 @@
 namespace App\Support;
 
 use App\Models\Penjual;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 /**
  * Resolves the active seller (Penjual) from the authenticated user,
@@ -48,11 +50,22 @@ class SellerContext
             return $firstPenjual;
         }
 
-        $fallback = Penjual::create([
-            'nama_toko' => 'CHO & CO Official Studio',
-            'deskripsi_toko' => 'Toko fashion pilihan untuk gaya kasual, formal, dan lifestyle.',
-            'rating' => 4.90,
-        ]);
+        $demoUser = User::firstOrCreate(
+            ['email' => 'demo.penjual@choco.test'],
+            [
+                'name' => 'CHO & CO Official Studio',
+                'password' => Hash::make('password'),
+            ]
+        );
+
+        $fallback = Penjual::firstOrCreate(
+            ['id_user' => $demoUser->id],
+            [
+                'nama_toko' => 'CHO & CO Official Studio',
+                'deskripsi_toko' => 'Toko fashion pilihan untuk gaya kasual, formal, dan lifestyle.',
+                'rating' => 4.90,
+            ]
+        );
 
         session([self::SESSION_KEY => $fallback->id]);
 

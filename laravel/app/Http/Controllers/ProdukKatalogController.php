@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pembeli;
 use App\Models\Produk;
 use App\Models\Review;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProdukKatalogController extends Controller
@@ -86,21 +90,42 @@ class ProdukKatalogController extends Controller
             'komentar.min' => 'Komentar minimal 3 karakter.',
         ]);
 
-        $namaPengulas = Auth::check()
-            ? Auth::user()->name
-            : (trim((string) ($validated['nama_pengulas'] ?? '')) ?: 'Pembeli Tamu');
+        if (Auth::check()) {
+            $user = Auth::user();
+            $namaPengulas = $user->name;
+            $pembeli = Pembeli::firstOrCreate(['id_user' => $user->id]);
+        } else {
+            $namaPengulas = trim((string) ($validated['nama_pengulas'] ?? '')) ?: 'Pembeli Tamu';
+            $guestKey = Str::slug($namaPengulas) ?: 'tamu';
+            $sessionHash = substr(md5((string) $request->session()->getId()), 0, 8);
+            $guestEmail = "guest.{$guestKey}.{$sessionHash}@choco.test";
 
-        Review::create([
-            'id_produk' => $produk->id_produk,
-            'id_pembeli' => Auth::id(),
-            'nama_pengulas' => $namaPengulas,
-            'rating' => (int) $validated['rating'],
-            'komentar' => $validated['komentar'],
-            'tanggal_review' => now(),
-        ]);
+            $guestUser = User::firstOrCreate(
+                ['email' => $guestEmail],
+                [
+                    'name' => $namaPengulas,
+                    'password' => Hash::make(Str::random(16)),
+                ]
+            );
+
+            $pembeli = Pembeli::firstOrCreate(['id_user' => $guestUser->id]);
+        }
+
+        Review::updateOrCreate(
+            [
+                'id_pembeli' => $pembeli->id,
+                'id_produk' => $produk->id_produk,
+            ],
+            [
+                'nama_pengulas' => $namaPengulas,
+                'rating' => (int) $validated['rating'],
+                'komentar' => $validated['komentar'],
+                'tanggal_review' => now(),
+            ]
+        );
 
         return redirect()
             ->route('katalog.show', $produk)
-            ->with('success', 'Terima kasih! Review Anda berhasil ditambahkan.');
+            ->with('success', 'Terima kasih! Review Anda berhasil disimpan.');
     }
 }

@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Pembeli;
 use App\Models\Penjual;
 use App\Models\Produk;
 use App\Models\Review;
+use App\Models\User;
 use App\Support\SellerContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -17,10 +19,22 @@ class ProdukDanDashboardPenjualTest extends TestCase
 
     private function createSeller(string $namaToko = 'Toko Test'): Penjual
     {
+        $user = User::factory()->create(['name' => $namaToko]);
+
         return Penjual::create([
+            'id_user' => $user->id,
             'nama_toko' => $namaToko,
             'deskripsi_toko' => 'Deskripsi ' . $namaToko,
             'rating' => 4.90,
+        ]);
+    }
+
+    private function createBuyer(string $nama = 'Pembeli Test'): Pembeli
+    {
+        $user = User::factory()->create(['name' => $nama]);
+
+        return Pembeli::create([
+            'id_user' => $user->id,
         ]);
     }
 
@@ -74,7 +88,6 @@ class ProdukDanDashboardPenjualTest extends TestCase
         $response->assertSee('Jaket Kulit Premium');
         $response->assertDontSee('Produk Nonaktif Rahasia');
 
-        // Filter kategori + ukuran + harga_max
         $filtered = $this->get(route('katalog.index', [
             'kategori' => 'Wanita',
             'ukuran' => 'S',
@@ -89,6 +102,7 @@ class ProdukDanDashboardPenjualTest extends TestCase
     public function test_detail_produk_menampilkan_informasi_lengkap_dan_dapat_menambahkan_review(): void
     {
         $penjual = $this->createSeller('Butik Melati');
+        $pembeli = $this->createBuyer('Budi');
         $produk = $this->createProduk($penjual, [
             'nama_produk' => 'Sneakers Lari Ringan',
             'kategori' => 'Sports',
@@ -98,6 +112,7 @@ class ProdukDanDashboardPenjualTest extends TestCase
         ]);
 
         Review::create([
+            'id_pembeli' => $pembeli->id,
             'id_produk' => $produk->id_produk,
             'nama_pengulas' => 'Budi',
             'rating' => 5,

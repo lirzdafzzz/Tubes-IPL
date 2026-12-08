@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Penjual;
 use App\Models\Produk;
 use App\Support\SellerContext;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -185,8 +186,15 @@ class PenjualProdukController extends Controller
         $this->authorizeOwnership($produk);
 
         $namaProduk = $produk->nama_produk;
-        $this->deleteStoredImageIfOwned($produk->gambar);
-        $produk->delete();
+
+        try {
+            $produk->delete();
+            $this->deleteStoredImageIfOwned($produk->gambar);
+        } catch (QueryException $e) {
+            return redirect()
+                ->route('penjual.produks.index')
+                ->with('error', "Produk \"{$namaProduk}\" tidak dapat dihapus karena masih terkait dengan data ulasan atau pesanan. Anda dapat mengubah statusnya menjadi Nonaktif.");
+        }
 
         return redirect()
             ->route('penjual.produks.index')

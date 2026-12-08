@@ -2,10 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Models\Pembeli;
 use App\Models\Penjual;
 use App\Models\Produk;
 use App\Models\Review;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class ProdukDemoSeeder extends Seeder
 {
@@ -16,17 +20,35 @@ class ProdukDemoSeeder extends Seeder
      */
     public function run()
     {
-        $studio = Penjual::firstOrCreate(
-            ['nama_toko' => 'CHO & CO Official Studio'],
+        $studioUser = User::firstOrCreate(
+            ['email' => 'studio@choco.test'],
             [
+                'name' => 'CHO & CO Official Studio',
+                'password' => Hash::make('password'),
+            ]
+        );
+
+        $urbanUser = User::firstOrCreate(
+            ['email' => 'urban@choco.test'],
+            [
+                'name' => 'Urban Muse Boutique',
+                'password' => Hash::make('password'),
+            ]
+        );
+
+        $studio = Penjual::firstOrCreate(
+            ['id_user' => $studioUser->id],
+            [
+                'nama_toko' => 'CHO & CO Official Studio',
                 'deskripsi_toko' => 'Koleksi fashion kurasi resmi CHO & CO untuk gaya kasual, formal, dan aktif.',
                 'rating' => 4.90,
             ]
         );
 
         $urban = Penjual::firstOrCreate(
-            ['nama_toko' => 'Urban Muse Boutique'],
+            ['id_user' => $urbanUser->id],
             [
+                'nama_toko' => 'Urban Muse Boutique',
                 'deskripsi_toko' => 'Butik streetwear, sports, dan aksesori modern untuk tampilan sehari-hari.',
                 'rating' => 4.80,
             ]
@@ -179,13 +201,28 @@ class ProdukDemoSeeder extends Seeder
             $produk = Produk::create($item);
 
             foreach ($reviews as $review) {
-                Review::create([
-                    'id_produk' => $produk->id_produk,
-                    'nama_pengulas' => $review['nama_pengulas'],
-                    'rating' => $review['rating'],
-                    'komentar' => $review['komentar'],
-                    'tanggal_review' => now()->subDays(rand(1, 14)),
-                ]);
+                $emailSlug = Str::slug($review['nama_pengulas']) ?: 'pembeli';
+                $buyerUser = User::firstOrCreate(
+                    ['email' => "{$emailSlug}@buyer.choco.test"],
+                    [
+                        'name' => $review['nama_pengulas'],
+                        'password' => Hash::make('password'),
+                    ]
+                );
+                $pembeli = Pembeli::firstOrCreate(['id_user' => $buyerUser->id]);
+
+                Review::updateOrCreate(
+                    [
+                        'id_pembeli' => $pembeli->id,
+                        'id_produk' => $produk->id_produk,
+                    ],
+                    [
+                        'nama_pengulas' => $review['nama_pengulas'],
+                        'rating' => $review['rating'],
+                        'komentar' => $review['komentar'],
+                        'tanggal_review' => now()->subDays(rand(1, 14)),
+                    ]
+                );
             }
         }
     }
