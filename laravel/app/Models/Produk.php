@@ -37,8 +37,14 @@ class Produk extends Model
         '42',
     ];
 
-    public const STATUS_ACTIVE = 'active';
-    public const STATUS_INACTIVE = 'inactive';
+    public const STATUS_MENUNGGU = 'menunggu';
+    public const STATUS_DISETUJUI = 'disetujui';
+    public const STATUS_DITOLAK = 'ditolak';
+    public const STATUS_NONAKTIF = 'nonaktif';
+
+    // Backward-compatible aliases
+    public const STATUS_ACTIVE = self::STATUS_DISETUJUI;
+    public const STATUS_INACTIVE = self::STATUS_NONAKTIF;
 
     protected $table = 'tb_produk';
 
@@ -55,12 +61,15 @@ class Produk extends Model
         'deskripsi',
         'gambar',
         'status',
+        'alasan_penolakan',
+        'moderated_at',
     ];
 
     protected $casts = [
         'id_penjual' => 'integer',
         'harga' => 'decimal:2',
         'stok' => 'integer',
+        'moderated_at' => 'datetime',
     ];
 
     public function penjual(): BelongsTo
@@ -75,9 +84,19 @@ class Produk extends Model
             ->orderByDesc('id');
     }
 
+    public function detailPesanans(): HasMany
+    {
+        return $this->hasMany(DetailPesanan::class, 'id_produk', 'id_produk');
+    }
+
+    public function scopeApproved(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_DISETUJUI);
+    }
+
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('status', self::STATUS_ACTIVE);
+        return $this->scopeApproved($query);
     }
 
     public function scopeOwnedBy(Builder $query, int $penjualId): Builder
@@ -163,5 +182,27 @@ class Produk extends Model
     public function getFormattedHargaAttribute(): string
     {
         return 'Rp ' . number_format((float) $this->harga, 0, ',', '.');
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->status) {
+            self::STATUS_DISETUJUI => 'Disetujui',
+            self::STATUS_MENUNGGU => 'Menunggu Moderasi',
+            self::STATUS_DITOLAK => 'Ditolak',
+            self::STATUS_NONAKTIF => 'Nonaktif',
+            default => ucfirst((string) $this->status),
+        };
+    }
+
+    public function getStatusBadgeClassAttribute(): string
+    {
+        return match ($this->status) {
+            self::STATUS_DISETUJUI => 'text-bg-success',
+            self::STATUS_MENUNGGU => 'text-bg-warning text-dark',
+            self::STATUS_DITOLAK => 'text-bg-danger',
+            self::STATUS_NONAKTIF => 'text-bg-secondary',
+            default => 'text-bg-light border',
+        };
     }
 }

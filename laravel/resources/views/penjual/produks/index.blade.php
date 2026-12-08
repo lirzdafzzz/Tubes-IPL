@@ -32,8 +32,10 @@
                 <label class="form-label small fw-semibold">Status</label>
                 <select name="status" class="form-select form-select-sm">
                     <option value="">Semua</option>
-                    <option value="active" @selected(($filters['status'] ?? '') === 'active')>Aktif</option>
-                    <option value="inactive" @selected(($filters['status'] ?? '') === 'inactive')>Nonaktif</option>
+                    <option value="menunggu" @selected(($filters['status'] ?? '') === 'menunggu')>Menunggu</option>
+                    <option value="disetujui" @selected(($filters['status'] ?? '') === 'disetujui')>Disetujui</option>
+                    <option value="ditolak" @selected(($filters['status'] ?? '') === 'ditolak')>Ditolak</option>
+                    <option value="nonaktif" @selected(($filters['status'] ?? '') === 'nonaktif')>Nonaktif</option>
                 </select>
             </div>
 
@@ -81,8 +83,8 @@
                             <th>Produk</th>
                             <th>Kategori</th>
                             <th>Harga</th>
-                            <th style="width: 260px;">Kelola Stok &amp; Status</th>
-                            <th>Ulasan</th>
+                            <th>Status Moderasi</th>
+                            <th style="width: 240px;">Kelola Stok</th>
                             <th class="text-end">Aksi</th>
                         </tr>
                     </thead>
@@ -101,6 +103,12 @@
                                             <div class="small text-muted">
                                                 Ukuran: {{ $produk->ukuran }} • Warna: {{ $produk->warna }}
                                             </div>
+                                            @if ($produk->status === \App\Models\Produk::STATUS_DITOLAK && $produk->alasan_penolakan)
+                                                <div class="small text-danger mt-1">
+                                                    <i class="bi bi-exclamation-circle-fill me-1"></i>
+                                                    <strong>Alasan Ditolak:</strong> {{ $produk->alasan_penolakan }}
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
                                 </td>
@@ -108,6 +116,11 @@
                                     <span class="badge text-bg-light border">{{ $produk->kategori }}</span>
                                 </td>
                                 <td class="fw-semibold">{{ $produk->formatted_harga }}</td>
+                                <td>
+                                    <span class="badge {{ $produk->status_badge_class }}">
+                                        {{ $produk->status_label }}
+                                    </span>
+                                </td>
                                 <td>
                                     <form action="{{ route('penjual.produks.update-stok', $produk) }}" method="POST" class="d-flex align-items-center gap-1">
                                         @csrf
@@ -118,28 +131,29 @@
                                             value="{{ $produk->stok }}"
                                             min="0"
                                             class="form-control form-control-sm"
-                                            style="width: 75px;"
+                                            style="width: 72px;"
                                             aria-label="Stok">
-                                        <select name="status" class="form-select form-select-sm" style="width: 105px;" aria-label="Status">
-                                            <option value="active" @selected($produk->status === 'active')>Aktif</option>
-                                            <option value="inactive" @selected($produk->status !== 'active')>Nonaktif</option>
-                                        </select>
-                                        <button type="submit" class="btn btn-sm btn-outline-primary" title="Simpan stok dan status">
+                                        @if (in_array($produk->status, [\App\Models\Produk::STATUS_DISETUJUI, \App\Models\Produk::STATUS_NONAKTIF], true))
+                                            <select name="status" class="form-select form-select-sm" style="width: 108px;" aria-label="Status">
+                                                <option value="disetujui" @selected($produk->status === 'disetujui')>Disetujui</option>
+                                                <option value="nonaktif" @selected($produk->status === 'nonaktif')>Nonaktif</option>
+                                            </select>
+                                        @endif
+                                        <button type="submit" class="btn btn-sm btn-outline-primary" title="Simpan stok">
                                             <i class="bi bi-save"></i>
                                         </button>
                                     </form>
                                 </td>
-                                <td class="small text-muted">
-                                    {{ $produk->reviews_count }} review
-                                </td>
                                 <td class="text-end">
                                     <div class="btn-group btn-group-sm">
-                                        @if ($produk->status === 'active')
+                                        @if ($produk->status === \App\Models\Produk::STATUS_DISETUJUI)
                                             <a href="{{ route('katalog.show', $produk) }}" class="btn btn-outline-info" title="Lihat di Katalog">
                                                 <i class="bi bi-eye"></i>
                                             </a>
                                         @endif
-                                        <a href="{{ route('penjual.produks.edit', $produk) }}" class="btn btn-outline-secondary" title="Edit">
+                                        <a href="{{ route('penjual.produks.edit', $produk) }}"
+                                           class="btn {{ $produk->status === \App\Models\Produk::STATUS_DITOLAK ? 'btn-warning' : 'btn-outline-secondary' }}"
+                                           title="{{ $produk->status === \App\Models\Produk::STATUS_DITOLAK ? 'Revisi & Ajukan Ulang' : 'Edit' }}">
                                             <i class="bi bi-pencil"></i>
                                         </a>
                                         <form action="{{ route('penjual.produks.destroy', $produk) }}" method="POST"

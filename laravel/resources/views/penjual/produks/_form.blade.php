@@ -94,14 +94,27 @@
     </div>
 
     <div class="col-md-4">
-        <label for="status" class="form-label fw-semibold small">Status Tayang <span class="text-danger">*</span></label>
-        <select id="status" name="status" class="form-select @error('status') is-invalid @enderror" required>
-            <option value="active" @selected(old('status', $produk->status ?? 'active') === 'active')>Aktif (Tampil di Katalog)</option>
-            <option value="inactive" @selected(old('status', $produk->status) === 'inactive')>Nonaktif (Disembunyikan)</option>
-        </select>
-        @error('status')
-            <div class="invalid-feedback">{{ $message }}</div>
-        @enderror
+        <label class="form-label fw-semibold small">Status Moderasi / Tayang</label>
+        @if ($produk->exists && in_array($produk->status, [\App\Models\Produk::STATUS_DISETUJUI, \App\Models\Produk::STATUS_NONAKTIF], true))
+            <select id="status" name="status" class="form-select @error('status') is-invalid @enderror">
+                <option value="disetujui" @selected(old('status', $produk->status) === 'disetujui')>Disetujui (Tampil di Katalog)</option>
+                <option value="nonaktif" @selected(old('status', $produk->status) === 'nonaktif')>Nonaktif (Disembunyikan)</option>
+            </select>
+            @error('status')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        @else
+            <div class="form-control bg-light">
+                <span class="badge {{ $produk->status_badge_class }}">{{ $produk->status_label }}</span>
+            </div>
+            <div class="form-text">
+                @if ($produk->exists && $produk->status === \App\Models\Produk::STATUS_DITOLAK)
+                    Menyimpan revisi akan mengajukan ulang produk ke antrean moderasi Admin.
+                @else
+                    Produk baru berstatus <strong>Menunggu</strong> hingga disetujui Admin.
+                @endif
+            </div>
+        @endif
     </div>
 
     <div class="col-12">

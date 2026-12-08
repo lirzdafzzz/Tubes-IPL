@@ -70,14 +70,14 @@ class PenjualProdukController extends Controller
 
         return view('penjual.produks.create', [
             'penjual' => $penjual,
-            'produk' => new Produk(['status' => Produk::STATUS_ACTIVE, 'stok' => 10]),
+            'produk' => new Produk(['status' => Produk::STATUS_MENUNGGU, 'stok' => 10]),
             'kategoriList' => Produk::KATEGORI_LIST,
             'ukuranList' => Produk::UKURAN_LIST,
         ]);
     }
 
     /**
-     * Store a newly created product owned by the active seller.
+     * Store a newly created product owned by the active seller with initial status "menunggu".
      */
     public function store(Request $request): RedirectResponse
     {
@@ -99,12 +99,13 @@ class PenjualProdukController extends Controller
             'stok' => $validated['stok'],
             'deskripsi' => $validated['deskripsi'],
             'gambar' => $gambarPath,
-            'status' => $validated['status'],
+            'status' => Produk::STATUS_MENUNGGU,
+            'alasan_penolakan' => null,
         ]);
 
         return redirect()
             ->route('penjual.produks.index')
-            ->with('success', 'Produk baru berhasil ditambahkan.');
+            ->with('success', 'Produk baru berhasil ditambahkan dengan status Menunggu Moderasi Admin.');
     }
 
     /**
@@ -123,7 +124,7 @@ class PenjualProdukController extends Controller
     }
 
     /**
-     * Update an owned product.
+     * Update an owned product. Rejected products automatically resubmit to "menunggu".
      */
     public function update(Request $request, Produk $produk): RedirectResponse
     {
@@ -142,6 +143,21 @@ class PenjualProdukController extends Controller
             $gambarPath = $request->file('gambar')->store('produks', 'public');
         }
 
+        $wasRejected = $produk->status === Produk::STATUS_DITOLAK;
+        $nextStatus = $produk->status;
+        $nextReason = $produk->alasan_penolakan;
+
+        if ($wasRejected) {
+            $nextStatus = Produk::STATUS_MENUNGGU;
+            $nextReason = null;
+        } elseif (
+            in_array($produk->status, [Produk::STATUS_DISETUJUI, Produk::STATUS_NONAKTIF], true)
+            && isset($validated['status'])
+            && in_array($validated['status'], [Produk::STATUS_DISETUJUI, Produk::STATUS_NONAKTIF], true)
+        ) {
+            $nextStatus = $validated['status'];
+        }
+
         $produk->update([
             'nama_produk' => $validated['nama_produk'],
             'kategori' => $validated['kategori'],
@@ -151,16 +167,21 @@ class PenjualProdukController extends Controller
             'stok' => $validated['stok'],
             'deskripsi' => $validated['deskripsi'],
             'gambar' => $gambarPath,
-            'status' => $validated['status'],
+            'status' => $nextStatus,
+            'alasan_penolakan' => $nextReason,
         ]);
+
+        $message = $wasRejected
+            ? "Produk \"{$produk->nama_produk}\" berhasil direvisi dan diajukan ulang untuk moderasi Admin."
+            : "Produk \"{$produk->nama_produk}\" berhasil diperbarui.";
 
         return redirect()
             ->route('penjual.produks.index')
-            ->with('success', "Produk \"{$produk->nama_produk}\" berhasil diperbarui.");
+            ->with('success', $message);
     }
 
     /**
-     * Update stock and status directly from the product list or dashboard.
+     * Update stock (and active/inactive toggle only if already approved) from the list/dashboard.
      */
     public function updateStok(Request $request, Produk $produk): RedirectResponse
     {
@@ -168,14 +189,23 @@ class PenjualProdukController extends Controller
 
         $validated = $request->validate([
             'stok' => ['required', 'integer', 'min:0', 'max:999999'],
-            'status' => ['required', Rule::in([Produk::STATUS_ACTIVE, Produk::STATUS_INACTIVE])],
+            'status' => ['nullable', Rule::in([Produk::STATUS_DISETUJUI, Produk::STATUS_NONAKTIF])],
         ]);
 
-        $produk->update($validated);
+        $updateData = ['stok' => (int) $validated['stok']];
+
+        if (
+            in_array($produk->status, [Produk::STATUS_DISETUJUI, Produk::STATUS_NONAKTIF], true)
+            && ! empty($validated['status'])
+        ) {
+            $updateData['status'] = $validated['status'];
+        }
+
+        $produk->update($updateData);
 
         return redirect()
             ->back()
-            ->with('success', "Stok & status \"{$produk->nama_produk}\" diperbarui (Stok: {$produk->stok}, Status: {$produk->status}).");
+            ->with('success', "Stok \"{$produk->nama_produk}\" diperbarui (Stok: {$produk->stok}, Status: {$produk->status_label}).");
     }
 
     /**
@@ -223,7 +253,7 @@ class PenjualProdukController extends Controller
             'warna' => ['required', 'string', 'max:100'],
             'harga' => ['required', 'numeric', 'min:1000', 'max:99999999'],
             'stok' => ['required', 'integer', 'min:0', 'max:999999'],
-            'status' => ['required', Rule::in([Produk::STATUS_ACTIVE, Produk::STATUS_INACTIVE])],
+            'status' => ['nullable', Rule::in([Produk::STATUS_DISETUJUI, Produk::STATUS_NONAKTIF])],
             'deskripsi' => ['required', 'string', 'min:10', 'max:3000'],
             'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
@@ -238,6 +268,7 @@ class PenjualProdukController extends Controller
             'deskripsi.required' => 'Deskripsi produk wajib diisi.',
             'deskripsi.min' => 'Deskripsi minimal 10 karakter.',
             'gambar.image' => 'File harus berupa gambar (JPG, JPEG, PNG, atau WEBP).',
+            'gambar.mimes' => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
             'gambar.max' => 'Ukuran gambar maksimal 2 MB.',
         ]);
     }
