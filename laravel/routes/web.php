@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminModerasiProdukController;
 use App\Http\Controllers\PenjualDashboardController;
 use App\Http\Controllers\PenjualProdukController;
 use App\Http\Controllers\ProdukKatalogController;
@@ -30,7 +31,16 @@ Route::prefix('penjual')->name('penjual.')->group(function () {
     Route::get('/produks/{produk}/edit', [PenjualProdukController::class, 'edit'])->name('produks.edit');
     Route::put('/produks/{produk}', [PenjualProdukController::class, 'update'])->name('produks.update');
     Route::patch('/produks/{produk}/stok', [PenjualProdukController::class, 'updateStok'])->name('produks.update-stok');
+    Route::post('/produks/{produk}/ajukan-ulang', [PenjualProdukController::class, 'resubmit'])->name('produks.resubmit');
     Route::delete('/produks/{produk}', [PenjualProdukController::class, 'destroy'])->name('produks.destroy');
+    Route::patch('/notifikasis/{notifikasi}/baca', [PenjualProdukController::class, 'markNotifikasiRead'])->name('notifikasis.read');
+});
+
+// Admin: Antrean Moderasi Produk (Setujui / Tolak dengan alasan wajib + Notifikasi Penjual)
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/moderasi-produk', [AdminModerasiProdukController::class, 'index'])->name('moderasi.index');
+    Route::patch('/moderasi-produk/{produk}/approve', [AdminModerasiProdukController::class, 'approve'])->name('moderasi.approve');
+    Route::patch('/moderasi-produk/{produk}/reject', [AdminModerasiProdukController::class, 'reject'])->name('moderasi.reject');
 });
 
 // Fitur login

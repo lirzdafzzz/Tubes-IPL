@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Notifikasi;
 use App\Models\Penjual;
 use App\Models\Produk;
 use App\Support\SellerContext;
@@ -229,6 +230,43 @@ class PenjualProdukController extends Controller
         return redirect()
             ->route('penjual.produks.index')
             ->with('success', "Produk \"{$namaProduk}\" berhasil dihapus.");
+    }
+
+    /**
+     * Resubmit a rejected product back to the Admin moderation queue.
+     */
+    public function resubmit(Produk $produk): RedirectResponse
+    {
+        $this->authorizeOwnership($produk);
+
+        if ($produk->status !== Produk::STATUS_DITOLAK) {
+            return redirect()
+                ->back()
+                ->with('error', 'Hanya produk berstatus Ditolak yang dapat diajukan ulang.');
+        }
+
+        $produk->update([
+            'status' => Produk::STATUS_MENUNGGU,
+            'alasan_penolakan' => null,
+        ]);
+
+        return redirect()
+            ->route('penjual.produks.index')
+            ->with('success', "Produk \"{$produk->nama_produk}\" berhasil diajukan ulang untuk moderasi Admin.");
+    }
+
+    /**
+     * Mark a seller moderation notification as read.
+     */
+    public function markNotifikasiRead(Notifikasi $notifikasi): RedirectResponse
+    {
+        $penjual = SellerContext::current();
+
+        abort_if((int) $notifikasi->id_user !== (int) $penjual->id_user, 403);
+
+        $notifikasi->update(['status_baca' => true]);
+
+        return redirect()->back();
     }
 
     private function authorizeOwnership(Produk $produk): Penjual

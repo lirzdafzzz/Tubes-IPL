@@ -192,6 +192,10 @@
                     <i class="bi bi-shop"></i>
                     <span>Dashboard Penjual</span>
                 </a>
+                <a href="{{ route('admin.moderasi.index') }}" class="d-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-secondary-subtle bg-white">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Moderasi Admin</span>
+                </a>
                 <a href="{{ url('/login') }}" title="Akun">
                     <i class="bi bi-person-fill fs-5"></i>
                 </a>
