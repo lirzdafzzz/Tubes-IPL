@@ -12,12 +12,12 @@ return new class extends Migration
         Schema::create('admins', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('id_user')
+            $table->foreignId('user_id')
                   ->unique()
                   ->constrained('users')
                   ->cascadeOnDelete();
 
-            $table->string('level_akses')->default('admin');
+            $table->string('jabatan', 50)->nullable();
 
             $table->timestamps();
         });

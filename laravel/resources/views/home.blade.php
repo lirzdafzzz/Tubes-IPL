@@ -1,280 +1,251 @@
+@extends('layouts.app')
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CHO & CO - Fashion Store</title>
+@section('title', 'CHO & CO - Fashion Store')
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+@push('styles')
+<style>
+    .circle-section {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        padding: 12px 0;
+    }
 
-    <style>
-        * {
-            box-sizing: border-box;
+    .category-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+        color: #46677a;
+        font-size: 11px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .circle {
+        display: block;
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
+        background-color: #ffdb00;
+        border-radius: 50%;
+    }
+
+    .banner-section {
+        width: 90%;
+        max-width: 1250px;
+        height: 250px;
+        margin: 0 auto 30px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        position: relative;
+        background-color: #eee;
+        overscroll-behavior: contain;
+    }
+
+    .banner-content {
+        width: 100%;
+        position: relative;
+    }
+
+    .banner-content img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .banner-text {
+    position: absolute;
+    top: 30%;
+    right: 30%;
+    width: 50%;
+    text-align: center;
+    z-index: 5;
+    pointer-events: none;
+    }
+
+    .banner-text h1 {
+        color: #ffdf35;
+        font-size: clamp(38px, 4.5vw, 68px);
+        font-weight: 900;
+        font-style: italic;
+        line-height: 1;
+        text-shadow: 2px 3px 4px rgba(0, 0, 0, 0.2);
+        margin-bottom: 15px;
+    }
+
+    .banner-text p {
+        color: white;
+        font-size: clamp(15px, 1.7vw, 22px);
+        letter-spacing: 2px;
+        text-align: center;
+        margin-bottom: 15px;
+        text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .shop-now-btn {
+        position: absolute;
+    top: 80%;
+    left: 40%;
+    z-index: 6;
+    background: white;
+    color: #292929;
+    text-decoration: none;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: bold;
+    transition: 0.3s;
+    white-space: nowrap;
+    }
+
+    .shop-now-btn:hover {
+        background: #df8414;
+        color: white;
+        transform: scale(1.05);
+    }
+
+    .banner-section::-webkit-scrollbar {
+        width: 7px;
+    }
+
+    .banner-section::-webkit-scrollbar-thumb {
+        background: #c38a53;
+        border-radius: 10px;
+    }
+
+    .banner-section::-webkit-scrollbar-track {
+        background: #e8e1dc;
+    }
+
+    .product-sections {
+        display: grid;
+        gap: 32px;
+        margin-top: 40px;
+    }
+
+    .product-section h2 {
+        margin-bottom: 16px;
+        color: #75a747;
+        font-size: 21px;
+        font-weight: 700;
+    }
+
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+        .product-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .circle-section {
+            gap: 8px;
         }
 
-        body {
-            margin: 0;
-            background: #f1eeeb;
-            font-family: Arial, sans-serif;
-        }
-
-        .top-line {
-            height: 18px;
-            background: #91cce0;
-        }
-
-        .header {
-            padding: 18px 25px 10px;
-            display: flex;
-            align-items: center;
-            gap: 30px;
-        }
-
-        .logo {
-            width: 165px;
-            font-size: 35px;
-            font-weight: 900;
-            color: #78a44a;
-            line-height: 1;
-            letter-spacing: -3px;
-        }
-
-        .logo span {
-            color: #e99a36;
-        }
-
-        .search-box {
-            flex: 1;
-            display: flex;
-            border: 2px solid #c87935;
-            border-radius: 30px;
-            overflow: hidden;
-            background: #f8f5f2;
-            height: 46px;
-        }
-
-        .search-box input {
-            flex: 1;
-            border: none;
-            outline: none;
-            background: transparent;
-            padding: 0 20px;
-            font-size: 16px;
-        }
-
-        .search-box button {
-            width: 48px;
-            border: none;
-            background: #d77b13;
-            color: white;
-            font-size: 21px;
-        }
-
-        .header-icons {
-            display: flex;
-            align-items: center;
-            gap: 25px;
-            color: #3974a3;
-            white-space: nowrap;
-        }
-
-        .header-icons a {
-            color: #3974a3;
-            text-decoration: none;
-            font-size: 17px;
-        }
-
-        .header-icons i {
-            font-size: 20px;
-        }
-
-        .category-menu {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            padding: 15px;
-            border-bottom: 1px solid #e7d9ca;
-        }
-
-        .category-menu a {
-            color: #a9562c;
-            text-decoration: none;
-            font-size: 17px;
-            font-weight: 500;
-        }
-
-        .category-circles {
-            display: flex;
-            justify-content: center;
-            gap: 65px;
-            padding: 25px 0;
+        .category-item {
+            gap: 5px;
+            font-size: 10px;
         }
 
         .circle {
-            width: 68px;
-            height: 68px;
-            border-radius: 50%;
-            background: #ffdb00;
+            width: 28px;
+            height: 28px;
         }
 
-        .banner {
-            max-width: 1120px;
-            height: 390px;
-            margin: 0 auto 35px;
-            position: relative;
-            overflow: hidden;
-            background: #80b8d0;
+        .banner-section {
+            width: 96%;
+            height: 220px;
         }
 
-        .banner img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center 45%;
+        .banner-text h1 {
+            margin-bottom: 5px;
         }
 
-        .banner-content {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-            color: #ffda50;
-            text-shadow: 1px 2px 4px #555;
+        .banner-text p {
+            margin-bottom: 8px;
+            letter-spacing: 1px;
         }
 
-        .banner-content h1 {
-            font-size: 65px;
-            line-height: 0.95;
-            font-weight: 900;
-            font-style: italic;
+        .shop-now-btn {
+            padding: 5px 10px;
+            font-size: 9px;
         }
 
-        .banner-content p {
-            color: white;
-            font-size: 18px;
-            letter-spacing: 2px;
+        .product-grid {
+            gap: 12px;
         }
+    }
+</style>
+@endpush
 
-        .shop-button {
-            background: white;
-            color: #333;
-            border: none;
-            border-radius: 30px;
-            padding: 12px 28px;
-            font-weight: bold;
-        }
+@section('content')
+@if ($isFiltering)
+<section class="search-results" id="search-results">
+    <h1>Hasil untuk: {{ $search !== '' ? $search : ucfirst($kategoriAktif) }}</h1>
 
-        .arrow {
-            position: absolute;
-            top: 45%;
-            right: 15px;
-            color: #2876ae;
-            font-size: 45px;
-        }
-
-        @media (max-width: 768px) {
-            .header {
-                flex-wrap: wrap;
-                gap: 12px;
-            }
-
-            .logo {
-                width: 100%;
-            }
-
-            .category-menu {
-                gap: 15px;
-                flex-wrap: wrap;
-            }
-
-            .category-menu a {
-                font-size: 13px;
-            }
-
-            .category-circles {
-                gap: 15px;
-            }
-
-            .circle {
-                width: 45px;
-                height: 45px;
-            }
-
-            .banner {
-                height: 260px;
-                margin: 0 12px;
-            }
-
-            .banner-content h1 {
-                font-size: 38px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="top-line"></div>
-
-<header class="header">
-    <div class="logo">
-        CHO<span>&</span>CO
-    </div>
-
-    <form class="search-box" action="/" method="GET">
-        <input type="search" name="search" placeholder="It's Match Day!">
-        <button type="submit">
-            <i class="bi bi-search"></i>
-        </button>
-    </form>
-
-    <div class="header-icons">
-        <a href="#"><i class="bi bi-person-fill"></i> Log in</a>
-        <a href="#"><i class="bi bi-heart"></i></a>
-        <a href="#"><i class="bi bi-bag"></i></a>
-    </div>
-</header>
-
-<nav class="category-menu">
-    <a href="#">WANITA</a>
-    <a href="#">PRIA</a>
-    <a href="#">SPORTS</a>
-    <a href="#">ANAK</a>
-    <a href="#">LUXURY</a>
-    <a href="#">BEAUTY</a>
-</nav>
-
-<section class="category-circles">
-    <div class="circle"></div>
-    <div class="circle"></div>
-    <div class="circle"></div>
-    <div class="circle"></div>
-    <div class="circle"></div>
+    @if ($hasilPencarian && $hasilPencarian->isNotEmpty())
+        <div class="product-grid">
+            @foreach ($hasilPencarian as $produk)
+                <x-product-card :produk="$produk" />
+            @endforeach
+        </div>
+        {{ $hasilPencarian->links() }}
+    @else
+        <p>Belum ada produk.</p>
+    @endif
+</section>
+@else
+<section class="circle-section">
+    @foreach ($kategoris as $kategori)
+        <div class="category-item">
+            <a href="{{ route('katalog.index', ['kategori' => $kategori['slug']]) }}" class="circle" aria-label="{{ $kategori['label'] }}"></a>
+        </div>
+    @endforeach
 </section>
 
-<section class="banner">
-
-    <img
-        src="https://cdn.shopify.com/s/files/1/1370/5159/files/AUS-Desktop-Homepage_01_1500x.progressive.jpg?v=1629700238"
-        alt="Summer Fashion Collection"
-    >
-
+<section class="banner-section">
     <div class="banner-content">
-        <h1>NEW<br>& NOW</h1>
-        <p>UPGRADE YOUR<br>SUMMER WARDROBE</p>
-        <button class="shop-button">
+        <img src="{{ asset('images/cho-co-banner.webp') }}" alt="CHO & CO Fashion Banner">
+
+        <div class="banner-text">
+            <h1>NEW<br>&amp; NOW</h1>
+            <p>
+                UPGRADE YOUR<br>
+                SUMMER WARDROBE
+            </p>
+        </div>
+
+        <a href="{{ route('katalog.index') }}" class="shop-now-btn">
             SHOP NOW &gt;
-        </button>
+        </a>
     </div>
-
-    <div class="arrow">
-        <i class="bi bi-chevron-right"></i>
-    </div>
-
 </section>
 
-</body>
-</html>
+<div class="product-sections">
+    <section class="product-section">
+        <h2>Produk Terlaris</h2>
+        <div class="product-grid">
+            @foreach ($produkTerlaris as $produk)
+                <x-product-card :produk="$produk" badge="Terlaris" />
+            @endforeach
+        </div>
+    </section>
+
+    <section class="product-section">
+        <h2>Produk Terbaru</h2>
+        <div class="product-grid">
+            @foreach ($produkTerbaru as $produk)
+                <x-product-card :produk="$produk" badge="Terbaru" />
+            @endforeach
+        </div>
+    </section>
+</div>
+@endif
+@endsection
