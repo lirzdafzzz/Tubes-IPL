@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Admin;
+use App\Models\Produk;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -93,6 +94,37 @@ class F2FeaturesTest extends TestCase
         $kategoriResponse = $this->get('/katalog?kategori=aksesoris');
         $kategoriResponse->assertOk();
         $kategoriResponse->assertSee('Topi Baseball Twill Polos');
+    }
+
+    public function test_all_products_page_lists_approved_products_with_filters_and_sorting(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $preview = $this->get('/katalog');
+        $preview->assertOk()
+            ->assertSee('SHOP NOW &gt;', false)
+            ->assertSee('Produk Terlaris')
+            ->assertDontSee('Produk Terbaru')
+            ->assertDontSee('Semua Produk')
+            ->assertSee('href="' . route('katalog.semua') . '"', false);
+
+        $approvedCount = Produk::whereIn('status', ['disetujui', 'active'])->count();
+        $allProducts = $this->get('/katalog/semua');
+        $allProducts->assertOk()
+            ->assertSee('Semua Produk')
+            ->assertSee('name="q"', false)
+            ->assertSee('name="kategori"', false)
+            ->assertSee('name="sort"', false);
+
+        preg_match_all('/class="card h-100 border-0 shadow-sm product-card"/', $allProducts->getContent(), $cards);
+        $this->assertCount($approvedCount, $cards[0]);
+
+        $sportsProducts = $this->get('/katalog/semua?kategori=Sports&sort=harga_terendah');
+        $sportsProducts->assertOk();
+        preg_match('/<main\b[^>]*>(.*?)<\/main>/s', $sportsProducts->getContent(), $main);
+        $this->assertNotEmpty($main);
+        $this->assertStringContainsString('Kaos Olahraga Dry Fit Pria', $main[1]);
+        $this->assertStringNotContainsString('Linen Breeze Midi Dress', $main[1]);
     }
 
     public function test_non_admin_cannot_access_admin_routes(): void

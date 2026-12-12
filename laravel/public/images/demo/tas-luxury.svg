@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title">
+  <title id="title">Placeholder Tas Luxury</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#f2dfbd"/>
+      <stop offset="1" stop-color="#cba879"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" rx="40" fill="url(#bg)"/>
+  <circle cx="400" cy="320" r="205" fill="#fff" fill-opacity=".4"/>
+  <path d="M270 305h260l25 245H245z" fill="#815b3f"/>
+  <path d="M330 305v-55a70 70 0 0 1 140 0v55" fill="none" stroke="#815b3f" stroke-width="24"/>
+  <path d="M300 355h200M400 385v90" stroke="#d7b66f" stroke-width="12"/>
+  <circle cx="400" cy="490" r="17" fill="#d7b66f"/>
+  <text x="400" y="680" text-anchor="middle" fill="#513d2d" font-family="Arial,sans-serif" font-size="38" font-weight="700">TAS LUXURY</text>
+</svg>

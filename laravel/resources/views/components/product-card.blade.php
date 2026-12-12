@@ -36,7 +36,9 @@
             <i class="bi bi-shop me-1"></i>{{ $namaToko }}
         </div>
         <h6 class="card-title fw-semibold mb-1 text-truncate" title="{{ $produk->nama_produk }}">
-            {{ $produk->nama_produk }}
+            <a href="{{ route('produk.show', $produk->id_produk) }}" class="text-decoration-none text-reset">
+                {{ $produk->nama_produk }}
+            </a>
         </h6>
         <div class="small text-muted mb-2">
             Ukuran: {{ $produk->ukuran }} &middot; Stok: {{ $produk->stok }}
@@ -44,7 +46,7 @@
 
         <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
             <span class="fw-bold text-primary">{{ $hargaFormat }}</span>
-            <a href="{{ route('katalog.index', ['q' => $produk->nama_produk]) }}" class="btn btn-sm btn-outline-dark rounded-pill">
+            <a href="{{ route('produk.show', $produk->id_produk) }}" class="btn btn-sm btn-outline-dark rounded-pill">
                 Lihat
             </a>
         </div>

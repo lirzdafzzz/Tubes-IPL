@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title">
+  <title id="title">Placeholder Sepatu Sports</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#c6e7dd"/>
+      <stop offset="1" stop-color="#96c7c5"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" rx="40" fill="url(#bg)"/>
+  <circle cx="400" cy="320" r="205" fill="#fff" fill-opacity=".43"/>
+  <path d="M235 390c65-12 99-59 130-128l64 25c15 59 59 91 122 104 44 9 73 38 73 75v35H225v-50c0-31 4-52 10-61z" fill="#347d76"/>
+  <path d="M235 464h389v42H225v-23c0-7 4-14 10-19z" fill="#f3f5e9"/>
+  <path d="M357 311l61 29m-77 9 59 27m-80 8 52 24" stroke="#f3f5e9" stroke-width="14" stroke-linecap="round"/>
+  <text x="400" y="680" text-anchor="middle" fill="#28514d" font-family="Arial,sans-serif" font-size="38" font-weight="700">SEPATU SPORTS</text>
+</svg>

@@ -5,11 +5,16 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PaymentMethodController;
+use App\Http\Controllers\ProdukController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman utama & pencarian katalog (F2)
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/katalog/semua', [HomeController::class, 'allProducts'])->name('katalog.semua');
 Route::get('/katalog', [HomeController::class, 'index'])->name('katalog.index');
+Route::get('/produk/{id}', [ProdukController::class, 'show'])
+    ->whereNumber('id')
+    ->name('produk.show');
 
 // Fitur login (F1)
 Route::middleware('guest')->group(function () {

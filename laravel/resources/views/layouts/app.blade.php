@@ -533,6 +533,96 @@
                 font-size: 9px;
             }
         }
+
+        .site-footer {
+            margin-top: 40px;
+            border-top: 1px solid #e3e3e3;
+            background: #f7f7f5;
+            color: #292929;
+        }
+
+        .site-footer__inner {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+            gap: 40px;
+            width: min(1180px, calc(100% - 48px));
+            margin: 0 auto;
+            padding: 32px 0;
+        }
+
+        .site-footer__logo {
+            display: inline-flex;
+            margin-bottom: 12px;
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-decoration: none;
+        }
+
+        .site-footer__logo span {
+            color: #75a747;
+        }
+
+        .site-footer__logo strong {
+            color: #ed9636;
+        }
+
+        .site-footer__brand > p {
+            max-width: 440px;
+            margin: 0 0 14px;
+            color: #555;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .site-footer h2 {
+            margin: 4px 0 14px;
+            color: #292929;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .site-footer__contact p {
+            margin: 5px 0;
+            color: #555;
+            font-size: 12px;
+        }
+
+        .site-footer__items {
+            display: grid;
+            gap: 9px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .site-footer__items li {
+            color: #555;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .site-footer__bottom {
+            padding: 12px 24px;
+            border-top: 1px solid #e3e3e3;
+            color: #666;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .site-footer__bottom p {
+            margin: 0;
+        }
+
+        @media (max-width: 767px) {
+            .site-footer__inner {
+                grid-template-columns: 1fr;
+                gap: 24px;
+                width: calc(100% - 36px);
+                padding: 28px 0 24px;
+            }
+        }
     </style>
 </head>
 
@@ -546,7 +636,6 @@
                     'pakaian' => ['label' => 'Pakaian', 'products' => ['Blazer Kasual', 'Blazer Kasual Premium', 'Dress Musim Panas', 'Kemeja Linen Relaxed Fit', 'Celana Kulot Pleated Linen', 'Cardigan Rajut Cable Knit']],
                     'sepatu' => ['label' => 'Sepatu', 'products' => ['Sepatu Heels Wanita', 'Sepatu Loafer Kulit']],
                     'aksesoris' => ['label' => 'Aksesoris', 'products' => ['Sabuk Kulit Minimalis', 'Syal Rajut Hangat Musim Hujan']],
-                    'batik' => ['label' => 'Batik', 'products' => ['Kemeja Batik Modern Slim', 'Dress Batik Wanita']],
                     'tas' => ['label' => 'Tas', 'products' => ['Tote Bag Kanvas Tebal']],
                 ],
             ],
@@ -556,7 +645,6 @@
                     'pakaian' => ['label' => 'Pakaian', 'products' => ['Jaket Denim Vintage HD', 'Kaos Oversize Cotton Combed', 'Kemeja Flanel Kotak Klasik', 'Celana Chino Slim Tapered', 'Celana Cargo Streetwear']],
                     'sepatu' => ['label' => 'Sepatu', 'products' => ['Sepatu Loafer Kulit', 'Sepatu Sneakers Pria']],
                     'aksesoris' => ['label' => 'Aksesoris', 'products' => ['Topi Baseball Twill Polos', 'Sabuk Kulit Minimalis']],
-                    'batik' => ['label' => 'Batik', 'products' => ['Kemeja Batik Modern Slim', 'Kemeja Batik Pria Lengan Panjang']],
                     'tas' => ['label' => 'Tas', 'products' => ['Tote Bag Kanvas Tebal']],
                 ],
             ],
@@ -573,7 +661,6 @@
                     'pakaian' => ['label' => 'Pakaian', 'products' => ['Kaos Anak Cotton Combed', 'Kemeja Anak Flanel', 'Celana Anak Chino']],
                     'sepatu' => ['label' => 'Sepatu', 'products' => ['Sepatu Anak Sneakers']],
                     'aksesoris' => ['label' => 'Aksesoris', 'products' => ['Tas Anak Sekolah']],
-                    'batik' => ['label' => 'Batik', 'products' => ['Kemeja Batik Anak']],
                 ],
             ],
             'luxury' => [
@@ -703,6 +790,45 @@
     </nav>
 
     @yield('content')
+
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <section class="site-footer__brand" aria-label="Informasi CHO&CO">
+                <a class="site-footer__logo" href="{{ url('/') }}" aria-label="CHO&CO - Beranda">
+                    <span>CHO</span><strong>&CO</strong>
+                </a>
+                <p>
+                    CHO&CO adalah pusat fashion dan lifestyle online untuk gaya sehari-hari. Temukan busana, sepatu,
+                    tas, hingga skincare pilihan dari penjual lokal, dalam satu tempat.
+                </p>
+                <div class="site-footer__contact">
+                    <p>E-mail: bantuan@choandco.example</p>
+                    <p>Telepon: 0800-000-CHOCO</p>
+                </div>
+            </section>
+
+            <section aria-labelledby="footer-services-title">
+                <h2 id="footer-services-title">LAYANAN</h2>
+                <ul class="site-footer__items">
+                    <li>Bantuan</li>
+                    <li>Hubungi Kami</li>
+                    <li>Status Order</li>
+                </ul>
+            </section>
+
+            <section aria-labelledby="footer-about-title">
+                <h2 id="footer-about-title">TENTANG KAMI</h2>
+                <ul class="site-footer__items">
+                    <li>About Us</li>
+                    <li>Syarat &amp; Ketentuan</li>
+                    <li>Kebijakan Privasi</li>
+                </ul>
+            </section>
+        </div>
+        <div class="site-footer__bottom">
+            <p>&copy; {{ date('Y') }} CHO&amp;CO. Seluruh hak cipta dilindungi.</p>
+        </div>
+    </footer>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {

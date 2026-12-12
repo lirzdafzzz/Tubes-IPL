@@ -18,6 +18,7 @@ return new class extends Migration
 
             $table->unsignedBigInteger('id_produk');
 
+            $table->string('nama_pengulas');
             $table->integer('rating');
             $table->text('komentar')->nullable();
             $table->dateTime('tanggal_review')->useCurrent();

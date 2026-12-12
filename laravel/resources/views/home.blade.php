@@ -86,18 +86,20 @@
 
     .shop-now-btn {
         position: absolute;
-    top: 80%;
-    left: 40%;
-    z-index: 6;
-    background: white;
-    color: #292929;
-    text-decoration: none;
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 10px;
-    font-weight: bold;
-    transition: 0.3s;
-    white-space: nowrap;
+        top: 80%;
+        left: 40%;
+        z-index: 6;
+        border: 0;
+        background: white;
+        color: #292929;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-family: inherit;
+        font-size: 10px;
+        font-weight: bold;
+        transition: 0.3s;
+        white-space: nowrap;
+        cursor: pointer;
     }
 
     .shop-now-btn:hover {
@@ -121,7 +123,7 @@
 
     .product-sections {
         display: grid;
-        gap: 32px;
+        gap: 24px;
         margin-top: 40px;
     }
 
@@ -202,13 +204,15 @@
     @endif
 </section>
 @else
+@unless (request()->routeIs('katalog.index'))
 <section class="circle-section">
     @foreach ($kategoris as $kategori)
         <div class="category-item">
-            <a href="{{ route('katalog.index', ['kategori' => $kategori['slug']]) }}" class="circle" aria-label="{{ $kategori['label'] }}"></a>
+            <a href="{{ route('katalog.semua', ['kategori' => $kategori['slug']]) }}" class="circle" aria-label="{{ $kategori['label'] }}"></a>
         </div>
     @endforeach
 </section>
+@endunless
 
 <section class="banner-section">
     <div class="banner-content">
@@ -222,7 +226,7 @@
             </p>
         </div>
 
-        <a href="{{ route('katalog.index') }}" class="shop-now-btn">
+        <a href="{{ route('katalog.semua') }}" class="shop-now-btn">
             SHOP NOW &gt;
         </a>
     </div>
@@ -238,6 +242,7 @@
         </div>
     </section>
 
+    @unless (request()->routeIs('katalog.index'))
     <section class="product-section">
         <h2>Produk Terbaru</h2>
         <div class="product-grid">
@@ -246,6 +251,7 @@
             @endforeach
         </div>
     </section>
+    @endunless
 </div>
 @endif
 @endsection

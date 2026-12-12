@@ -70,22 +70,7 @@ class HomeController extends Controller
                 ->whereIn('status', ['disetujui', 'active']);
 
             if ($isFiltering) {
-                $filterQuery = clone $baseQuery;
-
-                if ($search !== '') {
-                    $filterQuery->where(function ($query) use ($search) {
-                        $query->where('nama_produk', 'like', "%{$search}%")
-                            ->orWhere('kategori', 'like', "%{$search}%")
-                            ->orWhere('deskripsi', 'like', "%{$search}%");
-                    });
-                }
-
-                if (in_array($kategori, self::DEPARTEMEN_LIST, true)) {
-                    $filterQuery->where('kategori', $kategori);
-                } elseif (array_key_exists($kategori, self::LEGACY_KATEGORI_PRODUCTS)) {
-                    $filterQuery->whereIn('nama_produk', self::LEGACY_KATEGORI_PRODUCTS[$kategori]);
-                }
-
+                $filterQuery = $this->applyCatalogFilters(clone $baseQuery, $search, $kategori);
                 $hasilPencarian = $filterQuery->latest('id_produk')->paginate(8);
             }
 
@@ -95,10 +80,9 @@ class HomeController extends Controller
                 ->groupBy('kategori')
                 ->pluck('total', 'kategori');
 
-            // Produk terbaru (maks 8)
+            // Tampilkan semua produk disetujui, urut dari yang terbaru
             $produkTerbaru = (clone $baseQuery)
                 ->latest('id_produk')
-                ->take(8)
                 ->get();
 
             // Produk terlaris berdasarkan total jumlah pada detail_pesanans (maks 4)
@@ -133,5 +117,82 @@ class HomeController extends Controller
             'search' => $search,
             'kategoriAktif' => $kategori,
         ]);
+    }
+
+    public function allProducts(Request $request)
+    {
+        $search = trim((string) $request->query('q', ''));
+        $kategori = trim((string) $request->query('kategori', ''));
+        $sort = $request->query('sort', 'terbaru');
+        $allowedSorts = ['terbaru', 'terlaris', 'harga_terendah', 'harga_tertinggi'];
+
+        if (!is_string($sort) || !in_array($sort, $allowedSorts, true)) {
+            $sort = 'terbaru';
+        }
+
+        $kategoriOptions = array_combine(self::DEPARTEMEN_LIST, self::DEPARTEMEN_LIST);
+        foreach (self::KATEGORI_LIST as $slug => $kategoriData) {
+            $kategoriOptions[$slug] = $kategoriData['label'];
+        }
+
+        $produks = collect();
+        if (Schema::hasTable('tb_produk')) {
+            $query = Produk::with('penjual')->whereIn('status', ['disetujui', 'active']);
+            $query = $this->applyCatalogFilters($query, $search, $kategori);
+            $this->applyCatalogSort($query, $sort);
+            $produks = $query->get();
+        }
+
+        return view('katalog.semua', [
+            'produks' => $produks,
+            'search' => $search,
+            'kategoriAktif' => $kategori,
+            'kategoriOptions' => $kategoriOptions,
+            'sort' => $sort,
+        ]);
+    }
+
+    private function applyCatalogFilters($query, string $search, string $kategori)
+    {
+        if ($search !== '') {
+            $query->where(function ($filter) use ($search) {
+                $filter->where('nama_produk', 'like', "%{$search}%")
+                    ->orWhere('kategori', 'like', "%{$search}%")
+                    ->orWhere('deskripsi', 'like', "%{$search}%");
+            });
+        }
+
+        if (in_array($kategori, self::DEPARTEMEN_LIST, true)) {
+            $query->where('kategori', $kategori);
+        } elseif (array_key_exists($kategori, self::LEGACY_KATEGORI_PRODUCTS)) {
+            $query->whereIn('nama_produk', self::LEGACY_KATEGORI_PRODUCTS[$kategori]);
+        }
+
+        return $query;
+    }
+
+    private function applyCatalogSort($query, string $sort): void
+    {
+        if ($sort === 'terlaris') {
+            $query->withSum('detailPesanans as total_terjual', 'jumlah')
+                ->orderByDesc('total_terjual')
+                ->latest('id_produk');
+
+            return;
+        }
+
+        if ($sort === 'harga_terendah') {
+            $query->orderBy('harga')->latest('id_produk');
+
+            return;
+        }
+
+        if ($sort === 'harga_tertinggi') {
+            $query->orderByDesc('harga')->latest('id_produk');
+
+            return;
+        }
+
+        $query->latest('id_produk');
     }
 }

@@ -9,6 +9,11 @@ class Produk extends Model
 {
     use HasFactory;
 
+    public const STATUS_MENUNGGU = 'menunggu';
+    public const STATUS_DISETUJUI = 'disetujui';
+    public const STATUS_DITOLAK = 'ditolak';
+    public const STATUS_ACTIVE = self::STATUS_DISETUJUI;
+
     protected $table = 'tb_produk';
 
     protected $primaryKey = 'id_produk';
