@@ -20,6 +20,11 @@ class Pembeli extends Model
         return $this->belongsTo(User::class, 'id_user');
     }
 
+    public function keranjang()
+    {
+        return $this->hasOne(Keranjang::class, 'id_pembeli');
+    }
+
     public function pesanans()
     {
         return $this->hasMany(Pesanan::class, 'id_pembeli');

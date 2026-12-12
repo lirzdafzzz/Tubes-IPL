@@ -32,6 +32,11 @@ class Pesanan extends Model
         return $this->hasMany(DetailPesanan::class, 'id_pesanan');
     }
 
+    public function detailPesanans()
+    {
+        return $this->hasMany(DetailPesanan::class, 'id_pesanan');
+    }
+
     public function pembayaran()
     {
         return $this->hasOne(Pembayaran::class, 'id_pesanan');

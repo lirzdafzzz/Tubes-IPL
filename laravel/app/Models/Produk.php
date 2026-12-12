@@ -41,6 +41,11 @@ class Produk extends Model
         return $this->belongsTo(Penjual::class, 'id_penjual');
     }
 
+    public function itemKeranjangs()
+    {
+        return $this->hasMany(ItemKeranjang::class, 'id_produk', 'id_produk');
+    }
+
     public function detailPesanans()
     {
         return $this->hasMany(DetailPesanan::class, 'id_produk', 'id_produk');
