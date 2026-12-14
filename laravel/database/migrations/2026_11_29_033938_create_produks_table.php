@@ -27,6 +27,8 @@ return new class extends Migration
             $table->text('deskripsi');
             $table->string('gambar')->nullable();
             $table->string('status')->default('active');
+            $table->text('alasan_penolakan')->nullable();
+            $table->timestamp('moderated_at')->nullable();
             $table->timestamps();
         });
     }

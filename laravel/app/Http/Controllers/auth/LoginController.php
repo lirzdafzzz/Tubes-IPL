@@ -32,7 +32,7 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended($this->redirectByRole(Auth::user()->role));
+        return redirect($this->redirectByRole(Auth::user()->role));
     }
 
     public function logout(Request $request)
