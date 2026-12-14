@@ -6,15 +6,19 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
+use App\Models\Pembeli;
+use App\Models\Penjual;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guest_visiting_the_homepage_is_redirected_to_login()
+    public function test_guest_visiting_the_cart_is_redirected_to_login()
     {
-        $this->get('/')
+        $this->get('/cart')
             ->assertRedirect(route('login'));
     }
 
@@ -107,7 +111,7 @@ class AuthenticationTest extends TestCase
             'id_user' => $user->id,
             'nama_toko' => 'Toko Contoh',
         ]);
-        $response->assertRedirect(route('home'));
+        $response->assertRedirect(route('penjual.dashboard'));
     }
 
     public function test_login_redirects_to_the_role_dashboard_when_it_exists_and_logout_clears_session()
@@ -174,5 +178,143 @@ class AuthenticationTest extends TestCase
             'Terlalu banyak percobaan login',
             session('errors')->first('email')
         );
+    }
+
+    public function test_buyer_profile_can_be_updated_with_photo()
+    {
+        Storage::fake('public');
+
+        $user = User::create([
+            'name' => 'Pembeli Profil',
+            'email' => 'profil@example.test',
+            'password' => Hash::make('password123'),
+            'role' => 'pembeli',
+            'status' => 'aktif',
+        ]);
+        Pembeli::create([
+            'id_user' => $user->id,
+            'alamat_pengiriman' => 'Alamat lama',
+        ]);
+
+        $response = $this->actingAs($user)->put(route('profil.update'), [
+            'name' => 'Pembeli Baru',
+            'email' => 'profil-baru@example.test',
+            'tanggal_lahir' => '2001-05-10',
+            'alamat_pengiriman' => 'Alamat baru',
+            'foto' => UploadedFile::fake()->image('profil.jpg'),
+        ]);
+
+        $response->assertSessionHas('success');
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'name' => 'Pembeli Baru',
+            'email' => 'profil-baru@example.test',
+        ]);
+        $this->assertDatabaseHas('pembelis', [
+            'id_user' => $user->id,
+            'alamat_pengiriman' => 'Alamat baru',
+            'tanggal_lahir' => '2001-05-10 00:00:00',
+        ]);
+        $this->assertNotNull($user->fresh()->foto);
+        Storage::disk('public')->assertExists($user->fresh()->foto);
+    }
+
+    public function test_role_middleware_blocks_wrong_role_and_profile_page_is_available()
+    {
+        $pembeli = User::create([
+            'name' => 'Pembeli',
+            'email' => 'role-pembeli@example.test',
+            'password' => Hash::make('password123'),
+            'role' => 'pembeli',
+            'status' => 'aktif',
+        ]);
+        Pembeli::create(['id_user' => $pembeli->id]);
+
+        $response = $this->actingAs($pembeli)
+            ->get(route('profil.edit'))
+            ->assertOk()
+            ->assertSee('Profil Pembeli');
+
+        $this->assertMatchesRegularExpression(
+            '/<\/style>\s*<\/head>\s*<body/s',
+            $response->getContent()
+        );
+        $this->assertStringContainsString('Simpan perubahan', $response->getContent());
+
+        $this->actingAs($pembeli)
+            ->get('/penjual/dashboard')
+            ->assertForbidden();
+    }
+
+    public function test_profile_page_creates_missing_buyer_profile()
+    {
+        $user = User::create([
+            'name' => 'Pembeli Lama',
+            'email' => 'pembeli-lama@example.test',
+            'password' => Hash::make('password123'),
+            'role' => 'pembeli',
+            'status' => 'aktif',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('profil.edit'))
+            ->assertOk()
+            ->assertSee('value="Pembeli Lama"', false)
+            ->assertSee('pembeli-lama@example.test')
+            ->assertSee('Alamat pengiriman');
+
+        $this->assertDatabaseHas('pembelis', ['id_user' => $user->id]);
+    }
+
+    public function test_seller_dashboard_renders_with_the_authenticated_sellers_data()
+    {
+        $user = User::create([
+            'name' => 'Penjual Dashboard',
+            'email' => 'penjual-dashboard@example.test',
+            'password' => Hash::make('password123'),
+            'role' => 'penjual',
+            'status' => 'aktif',
+        ]);
+        Penjual::create([
+            'id_user' => $user->id,
+            'nama_toko' => 'Toko Dashboard',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('penjual.dashboard'))
+            ->assertOk()
+            ->assertSee('Toko Dashboard')
+            ->assertSee('Jumlah Produk')
+            ->assertSee('Keluar dari akun')
+            ->assertSee(route('logout'));
+    }
+
+    public function test_seller_profile_can_update_store_information()
+    {
+        $user = User::create([
+            'name' => 'Penjual',
+            'email' => 'penjual-profil@example.test',
+            'password' => Hash::make('password123'),
+            'role' => 'penjual',
+            'status' => 'aktif',
+        ]);
+        Penjual::create([
+            'id_user' => $user->id,
+            'nama_toko' => 'Toko Lama',
+        ]);
+
+        $this->actingAs($user)->put(route('profil.update'), [
+            'name' => 'Penjual Baru',
+            'email' => 'penjual-profil-baru@example.test',
+            'nama_toko' => 'Toko Baru',
+            'deskripsi_toko' => 'Deskripsi baru',
+            'alamat_toko' => 'Jl. Toko Baru',
+        ])->assertSessionHas('success');
+
+        $this->assertDatabaseHas('penjuals', [
+            'id_user' => $user->id,
+            'nama_toko' => 'Toko Baru',
+            'alamat_toko' => 'Jl. Toko Baru',
+        ]);
     }
 }

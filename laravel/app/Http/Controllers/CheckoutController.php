@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Pembeli;
+use App\Models\Produk;
 use App\Models\Keranjang;
 use App\Models\Pesanan;
 use App\Models\DetailPesanan;
@@ -78,7 +79,7 @@ public function proses(Request $request)
 
             if (
                 !$produk ||
-                $produk->status !== 'active' ||
+                $produk->status !== Produk::STATUS_DISETUJUI ||
                 $item->jumlah > $produk->stok
             ) {
                 throw ValidationException::withMessages([

@@ -11,8 +11,8 @@ class DashboardRedirector
     {
         $routeName = [
             'pembeli' => 'dashboard.pembeli',
-            'penjual' => 'dashboard.penjual',
-            'admin' => 'dashboard.admin',
+            'penjual' => 'penjual.dashboard',
+            'admin' => 'admin.dashboard',
         ][$user->role] ?? null;
 
         return $routeName && Route::has($routeName)

@@ -52,7 +52,7 @@ public function tambah(Request $request, $id_produk)
     ]);
 
     $produk = Produk::where('id_produk', $id_produk)
-        ->where('status', 'active')
+        ->where('status', Produk::STATUS_DISETUJUI)
         ->firstOrFail();
 
     $keranjang = $this->getKeranjang();
