@@ -6,7 +6,10 @@ use App\Http\Controllers\PaymentMethodController;
 
 // Halaman utama
 Route::get('/', function () {
-    return view('home');
+    return view('home', [
+        'produkTerbaru' => collect(),
+        'produkTerlaris' => collect(),
+    ]);
 });
 
 // Fitur login
