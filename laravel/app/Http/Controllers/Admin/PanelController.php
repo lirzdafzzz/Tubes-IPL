@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Notifikasi;
 use App\Models\Penjual;
 use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class PanelController extends Controller
@@ -66,63 +68,130 @@ class PanelController extends Controller
     /**
      * Menampilkan daftar penjual yang menunggu verifikasi (status user nonaktif) dan seluruh penjual.
      */
-    public function verifikasiPenjual()
+    public function verifikasiPenjual(Request $request)
     {
-        $penjualMenunggu = Penjual::with('user')
-            ->whereHas('user', fn ($q) => $q->where('status', 'nonaktif'))
-            ->latest()
-            ->get();
+        $search = trim((string) $request->query('q', ''));
+        $status = trim((string) $request->query('status', 'semua'));
 
-        $semuaPenjual = Penjual::with('user')
-            ->latest()
-            ->paginate(10);
+        $query = Penjual::with(['user', 'produks']);
 
-        return view('admin.penjual.verifikasi', compact('penjualMenunggu', 'semuaPenjual'));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_toko', 'like', "%{$search}%")
+                  ->orWhereHas('user', function ($u) use ($search) {
+                      $u->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        if ($status === 'menunggu' || $status === 'nonaktif' || $status === 'ditolak') {
+            $query->whereHas('user', fn ($u) => $u->where('status', 'nonaktif'));
+        } elseif ($status === 'aktif' || $status === 'disetujui') {
+            $query->whereHas('user', fn ($u) => $u->where('status', 'aktif'));
+        }
+
+        $penjuals = $query->latest()->paginate(10)->withQueryString();
+
+        $totalMenunggu = Penjual::whereHas('user', fn ($q) => $q->where('status', 'nonaktif'))->count();
+        $totalAktif = Penjual::whereHas('user', fn ($q) => $q->where('status', 'aktif'))->count();
+        $totalDitolak = 0;
+        $totalSemua = $totalMenunggu + $totalAktif;
+
+        return view('admin.penjual.verifikasi', compact(
+            'penjuals',
+            'totalMenunggu',
+            'totalAktif',
+            'totalDitolak',
+            'totalSemua',
+            'search',
+            'status'
+        ));
     }
 
     /**
-     * Menyetujui akun penjual (mengaktifkan user penjual).
+     * Menyetujui akun penjual (mengaktifkan user penjual) & kirim notifikasi.
      */
     public function setujuiPenjual(Penjual $penjual)
     {
         if ($penjual->user) {
             $penjual->user->update(['status' => 'aktif']);
+
+            Notifikasi::create([
+                'id_user' => $penjual->user->id,
+                'jenis_notifikasi' => 'verifikasi_penjual',
+                'isi_pesan' => "Selamat! Toko \"{$penjual->nama_toko}\" telah disetujui dan diaktifkan oleh Admin.",
+                'status_baca' => false,
+                'tanggal_kirim' => now(),
+            ]);
         }
 
-        return back()->with('success', "Penjual {$penjual->nama_toko} berhasil disetujui dan diaktifkan.");
+        return back()->with('success', "Penjual \"{$penjual->nama_toko}\" berhasil disetujui dan diaktifkan.");
     }
 
     /**
-     * Menolak / menonaktifkan akun penjual.
+     * Menolak / menonaktifkan akun penjual & kirim ke tabel notifikasis.
      */
-    public function tolakPenjual(Penjual $penjual)
+    public function tolakPenjual(Request $request, Penjual $penjual)
     {
         if ($penjual->user) {
             $penjual->user->update(['status' => 'nonaktif']);
+
+            Notifikasi::create([
+                'id_user' => $penjual->user->id,
+                'jenis_notifikasi' => 'verifikasi_penjual',
+                'isi_pesan' => "Toko \"{$penjual->nama_toko}\" ditolak/dinonaktifkan oleh Admin.",
+                'status_baca' => false,
+                'tanggal_kirim' => now(),
+            ]);
         }
 
-        return back()->with('success', "Penjual {$penjual->nama_toko} ditolak / dinonaktifkan.");
+        return back()->with('success', "Penjual \"{$penjual->nama_toko}\" berhasil ditolak / dinonaktifkan.");
     }
 
     /**
-     * Menampilkan daftar produk yang menunggu moderasi admin.
+     * Menampilkan daftar seluruh produk untuk moderasi admin (dengan filter tab & pencarian).
      */
-    public function moderasiProduk()
+    public function moderasiProduk(Request $request)
     {
-        $produkMenunggu = Produk::with('penjual.user')
-            ->where('status', Produk::STATUS_MENUNGGU)
-            ->latest('id_produk')
-            ->paginate(10);
+        $search = trim((string) $request->query('q', ''));
+        $status = trim((string) $request->query('status', 'semua'));
+
+        $query = Produk::with('penjual.user');
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_produk', 'like', "%{$search}%")
+                  ->orWhere('kategori', 'like', "%{$search}%")
+                  ->orWhereHas('penjual', function ($p) use ($search) {
+                      $p->where('nama_toko', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        if ($status === 'menunggu') {
+            $query->where('status', Produk::STATUS_MENUNGGU);
+        } elseif ($status === 'disetujui') {
+            $query->where('status', Produk::STATUS_DISETUJUI);
+        } elseif ($status === 'ditolak') {
+            $query->where('status', Produk::STATUS_DITOLAK);
+        }
+
+        $produkMenunggu = $query->latest('id_produk')->paginate(10)->withQueryString();
 
         $totalMenunggu = Produk::where('status', Produk::STATUS_MENUNGGU)->count();
         $totalDisetujui = Produk::where('status', Produk::STATUS_DISETUJUI)->count();
         $totalDitolak = Produk::where('status', Produk::STATUS_DITOLAK)->count();
+        $totalSemua = $totalMenunggu + $totalDisetujui + $totalDitolak;
 
         return view('admin.produk.moderasi', compact(
             'produkMenunggu',
             'totalMenunggu',
             'totalDisetujui',
-            'totalDitolak'
+            'totalDitolak',
+            'totalSemua',
+            'search',
+            'status'
         ));
     }
 
@@ -131,19 +200,38 @@ class PanelController extends Controller
      */
     public function setujuiProduk(Produk $produk)
     {
-        $produk->update(['status' => Produk::STATUS_DISETUJUI]);
+        $dataUpdate = ['status' => Produk::STATUS_DISETUJUI];
+        if (Schema::hasColumn('tb_produk', 'alasan_penolakan')) {
+            $dataUpdate['alasan_penolakan'] = null;
+        }
+
+        $produk->update($dataUpdate);
 
         return back()->with('success', "Produk \"{$produk->nama_produk}\" berhasil disetujui.");
     }
 
     /**
-     * Menolak produk yang diajukan penjual.
+     * Menolak produk yang diajukan penjual beserta alasan wajib.
      */
-    public function tolakProduk(Produk $produk)
+    public function tolakProduk(Request $request, Produk $produk)
     {
-        $produk->update(['status' => Produk::STATUS_DITOLAK]);
+        $validated = $request->validate([
+            'alasan' => ['required', 'string', 'min:5', 'max:500'],
+        ], [
+            'alasan.required' => 'Alasan penolakan wajib diisi.',
+            'alasan.min' => 'Alasan penolakan minimal 5 karakter.',
+        ]);
 
-        return back()->with('success', "Produk \"{$produk->nama_produk}\" telah ditolak.");
+        $alasan = trim($validated['alasan']);
+
+        $dataUpdate = ['status' => Produk::STATUS_DITOLAK];
+        if (Schema::hasColumn('tb_produk', 'alasan_penolakan')) {
+            $dataUpdate['alasan_penolakan'] = $alasan;
+        }
+
+        $produk->update($dataUpdate);
+
+        return back()->with('success', "Produk \"{$produk->nama_produk}\" ditolak. Alasan: {$alasan}");
     }
 
     /**
