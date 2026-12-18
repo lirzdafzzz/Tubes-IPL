@@ -1,141 +1,212 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Penjual - CHO&CO')
-
-@push('styles')
-<style>
-    .seller-dashboard {
-        max-width: 1200px;
-        margin: 32px auto;
-        padding: 0 24px;
-    }
-
-    .seller-dashboard h1 {
-        margin-bottom: 8px;
-        color: #2e6f9e;
-    }
-
-    .seller-dashboard-welcome {
-        margin-bottom: 24px;
-        color: #5b5149;
-    }
-
-    .seller-dashboard-cards {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 16px;
-        margin-bottom: 28px;
-    }
-
-    .seller-dashboard-card {
-        padding: 20px;
-        border: 1px solid #e5e5e5;
-        border-radius: 12px;
-        background: #fff;
-    }
-
-    .seller-dashboard-card h2 {
-        margin: 0 0 12px;
-        font-size: 15px;
-        color: #5b5149;
-    }
-
-    .seller-dashboard-card p {
-        margin: 0;
-        color: #2e6f9e;
-        font-size: 24px;
-        font-weight: 700;
-    }
-
-    /* Notifikasi Produk Ditolak */
-    .seller-notif-box {
-        padding: 18px 20px;
-        border: 1px solid #fecaca;
-        border-radius: 12px;
-        background: #fef2f2;
-        color: #991b1b;
-    }
-
-    .seller-notif-box h3 {
-        margin: 0 0 12px;
-        font-size: 16px;
-        font-weight: 700;
-    }
-
-    .seller-notif-item {
-        padding: 12px 14px;
-        background: #fff;
-        border: 1px solid #fecaca;
-        border-radius: 8px;
-        margin-bottom: 10px;
-        font-size: 13.5px;
-    }
-
-    .seller-notif-item:last-child {
-        margin-bottom: 0;
-    }
-
-    @media (max-width: 800px) {
-        .seller-dashboard-cards {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    @media (max-width: 480px) {
-        .seller-dashboard-cards {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
-@endpush
+@section('title', 'Dashboard Penjual - CHO & CO')
 
 @section('content')
-@php
-    $penjual = auth()->user()->penjual;
-    $namaToko = $penjual ? $penjual->nama_toko : 'Nama toko belum diatur';
+@include('penjual.partials.topbar')
 
-    $produkPenjual = $penjual
-        ? \App\Models\Produk::where('id_penjual', $penjual->id_penjual ?? $penjual->id)->get()
-        : collect();
-
-    $totalProduk = $produkPenjual->count();
-    $stokMenipis = $produkPenjual->where('stok', '<=', 5)->count();
-    $produkDitolak = $produkPenjual->filter(fn ($p) => strtolower($p->status ?? '') === 'ditolak');
-@endphp
-
-<main class="seller-dashboard">
-    <h1>Dashboard Penjual</h1>
-    <p class="seller-dashboard-welcome">Selamat datang, {{ $namaToko }}</p>
-
-    <div class="seller-dashboard-cards">
-        <section class="seller-dashboard-card">
-            <h2>Total Produk</h2>
-            <p>{{ $totalProduk }}</p>
-        </section>
-        <section class="seller-dashboard-card">
-            <h2>Pesanan Masuk</h2>
-            <p>0</p>
-        </section>
-        <section class="seller-dashboard-card">
-            <h2>Pendapatan</h2>
-            <p>Rp 0</p>
-        </section>
-        <section class="seller-dashboard-card">
-            <h2>Stok Menipis</h2>
-            <p>{{ $stokMenipis }}</p>
-        </section>
+<!-- STATISTIK UTAMA DASHBOARD PENJUAL -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm" style="border-radius: 14px;">
+            <div class="card-body">
+                <div class="small text-muted fw-semibold mb-1">
+                    <i class="bi bi-box-seam me-1 text-primary"></i>Jumlah Produk
+                </div>
+                <div class="h2 fw-bold mb-1">{{ $ringkasan['total_produk'] }}</div>
+                <div class="small text-muted">
+                    <span class="text-success fw-semibold">{{ $ringkasan['produk_disetujui'] }} disetujui</span> •
+                    <span class="text-warning fw-semibold">{{ $ringkasan['produk_menunggu'] }} menunggu</span>
+                    @if ($ringkasan['produk_ditolak'] > 0)
+                        • <span class="text-danger fw-semibold">{{ $ringkasan['produk_ditolak'] }} ditolak</span>
+                    @endif
+                </div>
+            </div>
+        </div>
     </div>
 
-    @if ($produkDitolak->isNotEmpty())
-        <section class="seller-notif-box">
-            <h3>Notifikasi: Produk Ditolak Admin ({{ $produkDitolak->count() }})</h3>
-            @foreach ($produkDitolak as $produk)
-                <div class="seller-notif-item">
-                    <strong>{{ $produk->nama_produk }}</strong><br>
-                    <span>Alasan penolakan: {{ $produk->alasan_penolakan ?: 'Tidak ada alasan yang dicantumkan.' }}</span>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm" style="border-radius: 14px;">
+            <div class="card-body">
+                <div class="small text-muted fw-semibold mb-1">
+                    <i class="bi bi-exclamation-triangle me-1 text-warning"></i>Stok Menipis (&le; 5)
                 </div>
-            @endforeach
-        </section>
-    @endif
-</main>
+                <div class="h2 fw-bold mb-1 text-warning">{{ $ringkasan['stok_menipis_total'] }}</div>
+                <div class="small text-muted">
+                    {{ $ringkasan['stok_menipis'] }} menipis •
+                    <span class="text-danger fw-semibold">{{ $ringkasan['stok_habis'] }} habis</span>
+                    (Total: {{ number_format($ringkasan['total_stok'], 0, ',', '.') }} unit)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm" style="border-radius: 14px;">
+            <div class="card-body">
+                <div class="small text-muted fw-semibold mb-1">
+                    <i class="bi bi-bag-check me-1 text-info"></i>Pesanan Masuk
+                </div>
+                <div class="h2 fw-bold mb-1 text-dark">{{ number_format($ringkasan['pesanan_masuk'], 0, ',', '.') }}</div>
+                <div class="small text-muted">Pesanan aktif untuk produk toko Anda</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm" style="border-radius: 14px;">
+            <div class="card-body">
+                <div class="small text-muted fw-semibold mb-1">
+                    <i class="bi bi-cash-stack me-1 text-success"></i>Pendapatan
+                </div>
+                <div class="h4 fw-bold mb-1 text-success">
+                    Rp {{ number_format($ringkasan['pendapatan'], 0, ',', '.') }}
+                </div>
+                <div class="small text-muted">Total penjualan produk toko</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- PRODUK PERLU PERHATIAN (STOK <= 5 ATAU DITOLAK ADMIN) -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100" style="border-radius: 14px;">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="bi bi-exclamation-triangle text-warning me-1"></i>
+                    Produk Perlu Perhatian (Stok &le; 5 / Ditolak Admin)
+                </h2>
+                <a href="{{ route('penjual.produks.index') }}" class="small text-decoration-none fw-semibold">
+                    Kelola Semua Produk &rarr;
+                </a>
+            </div>
+            <div class="card-body p-0">
+                @if ($produkPerluPerhatian->isEmpty())
+                    <div class="p-4 text-center text-muted">
+                        <i class="bi bi-check2-all fs-3 text-success d-block mb-1"></i>
+                        Semua produk Anda memiliki stok aman (&gt; 5 unit) dan tidak ada yang ditolak Admin.
+                    </div>
+                @else
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light small">
+                                <tr>
+                                    <th>Produk</th>
+                                    <th>Status</th>
+                                    <th style="width: 190px;">Update Stok</th>
+                                    <th class="text-end">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($produkPerluPerhatian as $produk)
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">{{ $produk->nama_produk }}</div>
+                                            <div class="small text-muted">{{ $produk->kategori }} • {{ $produk->formatted_harga }}</div>
+                                            @if ($produk->status === \App\Models\Produk::STATUS_DITOLAK && $produk->alasan_penolakan)
+                                                <div class="small text-danger mt-1">
+                                                    <strong>Ditolak:</strong> {{ $produk->alasan_penolakan }}
+                                                </div>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            <span class="badge {{ $produk->status_badge_class }}">{{ $produk->status_label }}</span>
+                                        </td>
+                                        <td>
+                                            <form action="{{ route('penjual.produks.update-stok', $produk) }}" method="POST" class="d-flex gap-1 align-items-center">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="number" name="stok" value="{{ $produk->stok }}" min="0"
+                                                       class="form-control form-control-sm" style="width: 72px;" aria-label="Stok">
+                                                <button type="submit" class="btn btn-sm btn-outline-primary" title="Simpan stok">
+                                                    <i class="bi bi-check-lg"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                        <td class="text-end">
+                                            <a href="{{ route('penjual.produks.edit', $produk) }}"
+                                               class="btn btn-sm {{ $produk->status === \App\Models\Produk::STATUS_DITOLAK ? 'btn-warning fw-semibold' : 'btn-outline-secondary' }}">
+                                                {{ $produk->status === \App\Models\Produk::STATUS_DITOLAK ? 'Revisi' : 'Edit' }}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFIKASI MODERASI & RINGKASAN KATEGORI -->
+    <div class="col-lg-4 vstack gap-4">
+        <div class="card border-0 shadow-sm" style="border-radius: 14px;">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="bi bi-bell me-1 text-warning"></i> Notifikasi Moderasi
+                </h2>
+                @php
+                    $unreadCount = $notifikasis->where('status_baca', false)->count();
+                @endphp
+                @if ($unreadCount > 0)
+                    <span class="badge text-bg-danger">{{ $unreadCount }} baru</span>
+                @endif
+            </div>
+            <div class="card-body">
+                @if ($notifikasis->isEmpty())
+                    <p class="text-muted small mb-0">Belum ada notifikasi moderasi dari Admin.</p>
+                @else
+                    <div class="vstack gap-2">
+                        @foreach ($notifikasis as $notif)
+                            <div class="p-2 rounded border {{ $notif->status_baca ? 'bg-white' : 'bg-warning-subtle border-warning' }}">
+                                <div class="small mb-1">{{ $notif->isi_pesan }}</div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-muted" style="font-size: 11px;">
+                                        {{ ($notif->tanggal_kirim ?? $notif->created_at)?->format('d M Y H:i') }}
+                                    </span>
+                                    @if (! $notif->status_baca)
+                                        <form action="{{ route('penjual.notifikasis.read', $notif) }}" method="POST">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 11px;">
+                                                Tandai dibaca
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm" style="border-radius: 14px;">
+            <div class="card-header bg-white border-bottom py-3">
+                <h2 class="h6 fw-bold mb-0">
+                    <i class="bi bi-pie-chart me-1 text-primary"></i> Ringkasan per Kategori
+                </h2>
+            </div>
+            <div class="card-body">
+                @if ($kategoriRingkasan->isEmpty())
+                    <p class="text-muted small mb-0">Belum ada data kategori produk.</p>
+                @else
+                    <div class="vstack gap-2">
+                        @foreach ($kategoriRingkasan as $kat)
+                            <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light">
+                                <div>
+                                    <span class="fw-semibold">{{ $kat->kategori }}</span>
+                                    <span class="small text-muted ms-1">({{ $kat->jumlah_produk }} produk)</span>
+                                </div>
+                                <span class="badge text-bg-secondary">{{ $kat->total_stok }} stok</span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
