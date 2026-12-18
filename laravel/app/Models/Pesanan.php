@@ -4,10 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pesanan extends Model
 {
     use HasFactory;
+
+    protected $table = 'pesanans';
 
     protected $fillable = [
         'id_pembeli',
@@ -18,27 +22,18 @@ class Pesanan extends Model
     ];
 
     protected $casts = [
-        'tanggal_pesan' => 'datetime',
+        'id_pembeli' => 'integer',
         'total_harga' => 'decimal:2',
+        'tanggal_pesan' => 'datetime',
     ];
 
-    public function pembeli()
+    public function pembeli(): BelongsTo
     {
-        return $this->belongsTo(Pembeli::class, 'id_pembeli');
+        return $this->belongsTo(Pembeli::class, 'id_pembeli', 'id');
     }
 
-    public function details()
+    public function detailPesanans(): HasMany
     {
-        return $this->hasMany(DetailPesanan::class, 'id_pesanan');
-    }
-
-    public function detailPesanans()
-    {
-        return $this->hasMany(DetailPesanan::class, 'id_pesanan');
-    }
-
-    public function pembayaran()
-    {
-        return $this->hasOne(Pembayaran::class, 'id_pesanan');
+        return $this->hasMany(DetailPesanan::class, 'id_pesanan', 'id');
     }
 }
