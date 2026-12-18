@@ -13,6 +13,7 @@ class Penjual extends Model
         'id_user',
         'nama_toko',
         'deskripsi_toko',
+        'rating',
     ];
 
     public function user()

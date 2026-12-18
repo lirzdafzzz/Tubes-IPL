@@ -24,6 +24,7 @@
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 16px;
+        margin-bottom: 28px;
     }
 
     .seller-dashboard-card {
@@ -46,6 +47,34 @@
         font-weight: 700;
     }
 
+    /* Notifikasi Produk Ditolak */
+    .seller-notif-box {
+        padding: 18px 20px;
+        border: 1px solid #fecaca;
+        border-radius: 12px;
+        background: #fef2f2;
+        color: #991b1b;
+    }
+
+    .seller-notif-box h3 {
+        margin: 0 0 12px;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .seller-notif-item {
+        padding: 12px 14px;
+        background: #fff;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        font-size: 13.5px;
+    }
+
+    .seller-notif-item:last-child {
+        margin-bottom: 0;
+    }
+
     @media (max-width: 800px) {
         .seller-dashboard-cards {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -64,6 +93,14 @@
 @php
     $penjual = auth()->user()->penjual;
     $namaToko = $penjual ? $penjual->nama_toko : 'Nama toko belum diatur';
+
+    $produkPenjual = $penjual
+        ? \App\Models\Produk::where('id_penjual', $penjual->id_penjual ?? $penjual->id)->get()
+        : collect();
+
+    $totalProduk = $produkPenjual->count();
+    $stokMenipis = $produkPenjual->where('stok', '<=', 5)->count();
+    $produkDitolak = $produkPenjual->filter(fn ($p) => strtolower($p->status ?? '') === 'ditolak');
 @endphp
 
 <main class="seller-dashboard">
@@ -73,7 +110,7 @@
     <div class="seller-dashboard-cards">
         <section class="seller-dashboard-card">
             <h2>Total Produk</h2>
-            <p>0</p>
+            <p>{{ $totalProduk }}</p>
         </section>
         <section class="seller-dashboard-card">
             <h2>Pesanan Masuk</h2>
@@ -85,8 +122,20 @@
         </section>
         <section class="seller-dashboard-card">
             <h2>Stok Menipis</h2>
-            <p>0</p>
+            <p>{{ $stokMenipis }}</p>
         </section>
     </div>
+
+    @if ($produkDitolak->isNotEmpty())
+        <section class="seller-notif-box">
+            <h3>Notifikasi: Produk Ditolak Admin ({{ $produkDitolak->count() }})</h3>
+            @foreach ($produkDitolak as $produk)
+                <div class="seller-notif-item">
+                    <strong>{{ $produk->nama_produk }}</strong><br>
+                    <span>Alasan penolakan: {{ $produk->alasan_penolakan ?: 'Tidak ada alasan yang dicantumkan.' }}</span>
+                </div>
+            @endforeach
+        </section>
+    @endif
 </main>
 @endsection

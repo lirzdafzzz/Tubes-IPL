@@ -10,19 +10,10 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\ProdukController;
-use App\Support\DashboardRedirector;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function (DashboardRedirector $dashboardRedirector) {
-    if (! Auth::check()) {
-        return app(HomeController::class)->index(request());
-    }
-
-    $dashboard = $dashboardRedirector->for(Auth::user());
-
-    return $dashboard ? redirect()->to($dashboard) : view('dashboard-placeholder');
-})->name('home');
+// Langsung ke halaman utama (baik sudah login maupun belum)
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/katalog/semua', [HomeController::class, 'allProducts'])->name('katalog.semua');
 Route::get('/katalog', [HomeController::class, 'index'])->name('katalog.index');

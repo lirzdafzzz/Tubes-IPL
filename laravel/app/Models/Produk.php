@@ -29,6 +29,7 @@ class Produk extends Model
         'deskripsi',
         'gambar',
         'status',
+        'alasan_penolakan',
     ];
 
     protected $casts = [
