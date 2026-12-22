@@ -10,6 +10,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\ProdukController;
+use App\Http\Controllers\ReviewController;
 use App\Support\DashboardRedirector;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +44,25 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+// ===== F6: REVIEW DAN LAPORAN =====
+Route::get('/produk/{id}/ulasan', [ReviewController::class, 'index'])
+    ->whereNumber('id')
+    ->name('produk.ulasan');
+
+Route::middleware(['auth', 'role:pembeli'])->group(function () {
+    Route::post('/produk/{id}/ulasan', [ReviewController::class, 'store'])
+        ->whereNumber('id')
+        ->name('produk.ulasan.store');
+    Route::put('/produk/{id}/ulasan/{review}', [ReviewController::class, 'update'])
+        ->whereNumber('id')
+        ->whereNumber('review')
+        ->name('produk.ulasan.update');
+    Route::delete('/produk/{id}/ulasan/{review}', [ReviewController::class, 'destroy'])
+        ->whereNumber('id')
+        ->whereNumber('review')
+        ->name('produk.ulasan.destroy');
+});
 
 Route::get('/pembayaran', [PaymentMethodController::class, 'index'])
     ->name('pembayaran.index');
