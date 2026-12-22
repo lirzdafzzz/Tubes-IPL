@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -6,24 +7,24 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
     public function up()
     {
         Schema::create('laporans', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('id_admin')
+                  ->constrained('admins')
+                  ->cascadeOnDelete();
+
+            $table->string('periode');
+            $table->integer('total_transaksi')->default(0);
+            $table->decimal('total_pendapatan', 12, 2)->default(0);
+            $table->dateTime('tanggal_generate')->useCurrent();
+
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
     public function down()
     {
         Schema::dropIfExists('laporans');

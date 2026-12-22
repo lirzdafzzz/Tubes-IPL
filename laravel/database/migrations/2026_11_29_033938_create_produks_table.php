@@ -15,7 +15,9 @@ return new class extends Migration
     {
         Schema::create('tb_produk', function (Blueprint $table) {
             $table->id('id_produk');
-            $table->unsignedBigInteger('id_penjual');
+            $table->foreignId('id_penjual')
+                  ->constrained('penjuals')
+                  ->cascadeOnDelete();
             $table->string('nama_produk');
             $table->string('kategori');
             $table->string('ukuran');
@@ -25,6 +27,8 @@ return new class extends Migration
             $table->text('deskripsi');
             $table->string('gambar')->nullable();
             $table->string('status')->default('active');
+            $table->text('alasan_penolakan')->nullable();
+            $table->timestamp('moderated_at')->nullable();
             $table->timestamps();
         });
     }
