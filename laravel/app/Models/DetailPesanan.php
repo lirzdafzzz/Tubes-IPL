@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DetailPesanan extends Model
 {
     use HasFactory;
+
+    protected $table = 'detail_pesanans';
 
     protected $fillable = [
         'id_pesanan',
@@ -16,12 +19,19 @@ class DetailPesanan extends Model
         'harga_satuan',
     ];
 
-    public function pesanan()
+    protected $casts = [
+        'id_pesanan' => 'integer',
+        'id_produk' => 'integer',
+        'jumlah' => 'integer',
+        'harga_satuan' => 'decimal:2',
+    ];
+
+    public function pesanan(): BelongsTo
     {
-        return $this->belongsTo(Pesanan::class, 'id_pesanan');
+        return $this->belongsTo(Pesanan::class, 'id_pesanan', 'id');
     }
 
-    public function produk()
+    public function produk(): BelongsTo
     {
         return $this->belongsTo(Produk::class, 'id_produk', 'id_produk');
     }

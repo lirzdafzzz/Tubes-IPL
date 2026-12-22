@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Auth;
-use App\Http\Requests\CheckoutRequest;
+use App\Models\Pembeli;
+use App\Models\Produk;
 use App\Models\Keranjang;
 use App\Models\Pembeli;
 use App\Services\CheckoutService;
@@ -49,24 +50,41 @@ class CheckoutController extends Controller
         $pembeli = Pembeli::where('id_user', Auth::id())
             ->firstOrFail();
 
-        $pesanan = $checkoutService->checkout(
-            $pembeli,
-            $request->validated('alamat_pengiriman')
-        );
+        $items = $keranjang->itemKeranjangs()
+            ->with('produk')
+            ->lockForUpdate()
+            ->get();
 
-        return redirect()->route('cart.index')
-            ->with('success', 'Checkout berhasil! Pesanan #' . $pesanan->id . ' berhasil dibuat.');
+        if ($items->isEmpty()) {
+            throw ValidationException::withMessages([
+                'keranjang' => 'Keranjang masih kosong.',
+            ]);
+        }
 
-    $total = 0;
-foreach ($items as $item) {
-    $produk = $item->produk;
-    if (
-        !$produk ||
-        $produk->status !== 'active' ||
-        $item->jumlah > $produk->stok
-    ) {
-        throw ValidationException::withMessages([
-            'stok' => 'Stok atau ketersediaan produk berubah. Silakan periksa keranjang.',
+        $total = 0;
+
+        foreach ($items as $item) {
+            $produk = $item->produk;
+
+            if (
+                !$produk ||
+                $produk->status !== Produk::STATUS_DISETUJUI ||
+                $item->jumlah > $produk->stok
+            ) {
+                throw ValidationException::withMessages([
+                    'stok' => 'Stok atau ketersediaan produk berubah. Silakan periksa keranjang.',
+                ]);
+            }
+
+            $total += $produk->harga * $item->jumlah;
+        }
+
+        $pesanan = Pesanan::create([
+            'id_pembeli' => $pembeli->id,
+            'tanggal_pesan' => now(),
+            'status_pesanan' => 'pending',
+            'total_harga' => $total,
+            'alamat_pengiriman' => $request->alamat_pengiriman,
         ]);
     }
     $total += $produk->harga * $item->jumlah;

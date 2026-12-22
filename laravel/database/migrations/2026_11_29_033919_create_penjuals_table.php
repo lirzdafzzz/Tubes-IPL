@@ -20,6 +20,7 @@ return new class extends Migration
 
             $table->string('nama_toko');
             $table->text('deskripsi_toko')->nullable();
+            $table->decimal('rating', 3, 2)->default(0);
 
             $table->timestamps();
         });
