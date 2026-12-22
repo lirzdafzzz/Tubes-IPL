@@ -1,39 +1,51 @@
 <?php
 
-use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-use App\Http\Controllers\Admin\LaporanPenjualanController as AdminLaporanPenjualanController;
-use App\Http\Controllers\Admin\PanelController as AdminPanelController;
-use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
-use App\Http\Controllers\Admin\UserController as AdminUserController;
-use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Auth\RegisteredUserController;
-use App\Http\Controllers\CartController;
-use App\Http\Controllers\CheckoutController;
-use App\Http\Controllers\HomeController;
+use App\Http\Controllers\AdminModerasiProdukController;
+use App\Http\Controllers\PenjualDashboardController;
+use App\Http\Controllers\PenjualProdukController;
+use App\Http\Controllers\ProdukKatalogController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\Penjual\ReviewController as PenjualReviewController;
 use App\Http\Controllers\Penjual\LaporanController as PenjualLaporanController;
 use App\Http\Controllers\ProdukController;
-use App\Http\Controllers\ReviewController;
-use App\Support\DashboardRedirector;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function (DashboardRedirector $dashboardRedirector) {
-    if (! Auth::check()) {
-        return app(HomeController::class)->index(request());
-    }
-
-    $dashboard = $dashboardRedirector->for(Auth::user());
-
-    return $dashboard ? redirect()->to($dashboard) : view('dashboard-placeholder');
+// Halaman utama
+Route::get('/', function () {
+    return view('home');
 })->name('home');
 
-Route::get('/katalog/semua', [HomeController::class, 'allProducts'])->name('katalog.semua');
-Route::get('/katalog', [HomeController::class, 'index'])->name('katalog.index');
-Route::get('/produk/{id}', [ProdukController::class, 'show'])
-    ->whereNumber('id')
-    ->name('produk.show');
+// Pembeli: Katalog Produk (cari & filter) + Detail Produk + Review
+Route::get('/katalog', [ProdukKatalogController::class, 'index'])->name('katalog.index');
+Route::get('/produks', [ProdukKatalogController::class, 'index'])->name('produks.index');
+Route::get('/produks/{produk}', [ProdukKatalogController::class, 'show'])->name('katalog.show');
+Route::post('/produks/{produk}/reviews', [ProdukKatalogController::class, 'storeReview'])->name('katalog.reviews.store');
+
+// Penjual: Dashboard (ringkasan produk) & Kelola Produk + Stok (milik sendiri)
+Route::prefix('penjual')->name('penjual.')->group(function () {
+    Route::get('/', fn () => redirect()->route('penjual.dashboard'));
+    Route::get('/dashboard', [PenjualDashboardController::class, 'index'])->name('dashboard');
+    Route::post('/switch-demo', [PenjualDashboardController::class, 'switchDemoSeller'])->name('switch-demo');
+
+    Route::get('/produks', [PenjualProdukController::class, 'index'])->name('produks.index');
+    Route::get('/produks/create', [PenjualProdukController::class, 'create'])->name('produks.create');
+    Route::post('/produks', [PenjualProdukController::class, 'store'])->name('produks.store');
+    Route::get('/produks/{produk}/edit', [PenjualProdukController::class, 'edit'])->name('produks.edit');
+    Route::put('/produks/{produk}', [PenjualProdukController::class, 'update'])->name('produks.update');
+    Route::patch('/produks/{produk}/stok', [PenjualProdukController::class, 'updateStok'])->name('produks.update-stok');
+    Route::post('/produks/{produk}/ajukan-ulang', [PenjualProdukController::class, 'resubmit'])->name('produks.resubmit');
+    Route::delete('/produks/{produk}', [PenjualProdukController::class, 'destroy'])->name('produks.destroy');
+    Route::patch('/notifikasis/{notifikasi}/baca', [PenjualProdukController::class, 'markNotifikasiRead'])->name('notifikasis.read');
+});
+
+// Admin: Antrean Moderasi Produk (Setujui / Tolak dengan alasan wajib + Notifikasi Penjual)
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/moderasi-produk', [AdminModerasiProdukController::class, 'index'])->name('moderasi.index');
+    Route::patch('/moderasi-produk/{produk}/approve', [AdminModerasiProdukController::class, 'approve'])->name('moderasi.approve');
+    Route::patch('/moderasi-produk/{produk}/reject', [AdminModerasiProdukController::class, 'reject'])->name('moderasi.reject');
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisteredUserController::class, 'create'])

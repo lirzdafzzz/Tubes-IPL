@@ -1,207 +1,493 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', 'Admin Panel — CHO & CO')</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    @stack('styles')
+    <style>
+        :root {
+            --cho-green: #75a747;
+            --cho-green-dark: #4f6f2e;
+            --cho-green-light: #eef4e7;
+            --cho-orange: #ed9636;
+            --brand-orange: #ed9636;
+            --cho-topbar-blue: #8bcddd;
+            --admin-bg: #f4f6f8;
+            --admin-surface: #ffffff;
+            --border-color: #e5e9ed;
+            --admin-border: #e5e9ed;
+            --text-dark: #1e293b;
+            --admin-text: #1e293b;
+            --text-muted: #64748b;
+            --admin-muted: #64748b;
+        }
 
-@push('styles')
-<style>
-    .admin-layout {
-        max-width: 1280px;
-        margin: 24px auto;
-        padding: 0 24px;
-        display: grid;
-        grid-template-columns: 240px 1fr;
-        gap: 24px;
-    }
+        * { box-sizing: border-box; }
 
-    /* Sidebar Admin */
-    .admin-sidebar {
-        background: #fff;
-        border: 1px solid var(--border-color);
-        border-radius: 12px;
-        padding: 16px;
-        height: fit-content;
-    }
-    .sidebar-title {
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        color: var(--text-muted);
-        margin: 8px 12px;
-        letter-spacing: 0.6px;
-    }
-    .sidebar-menu { list-style: none; display: flex; flex-direction: column; gap: 4px; padding: 0; margin: 0; }
-    .sidebar-menu a {
-        display: block;
-        padding: 10px 12px;
-        border-radius: 8px;
-        text-decoration: none;
-        font-size: 13.5px;
-        font-weight: 600;
-        color: var(--text-dark);
-    }
-    .sidebar-menu a.active, .sidebar-menu a:hover {
-        background: #fff7ed;
-        color: var(--brand-orange);
-    }
+        body {
+            font-family: 'Inter', sans-serif;
+            min-width: 320px;
+            margin: 0;
+            background: var(--admin-bg);
+            color: var(--admin-text);
+            font-size: 13.5px;
+        }
 
-    /* Main Panel Admin */
-    .kpi-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 16px;
-        margin-bottom: 24px;
-    }
-    .kpi-card {
-        background: #fff;
-        border: 1px solid var(--border-color);
-        border-radius: 12px;
-        padding: 18px;
-    }
-    .kpi-card span { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
-    .kpi-card h2 { font-size: 24px; margin-top: 6px; color: var(--text-dark); }
+        /* GARIS ATAS */
+        .top-line {
+            height: 8px;
+            background-color: var(--cho-topbar-blue);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
 
-    /* Tabel Data */
-    .panel-box {
-        background: #fff;
-        border: 1px solid var(--border-color);
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 24px;
-    }
-    .panel-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-bottom: 16px;
-    }
-    .panel-box table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    .panel-box th, .panel-box td {
-        text-align: left;
-        padding: 12px 10px;
-        border-bottom: 1px solid var(--border-color);
-    }
-    .panel-box th { color: var(--text-muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
-    .status-pill {
-        display: inline-block;
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 12px;
-        font-weight: 600;
-    }
-    .status-active { background: #dcfce7; color: #166534; }
-    .status-pending { background: #fef9c3; color: #854d0e; }
-    .status-rejected { background: #fee2e2; color: #991b1b; }
-    .btn-sm {
-        padding: 5px 10px;
-        border-radius: 6px;
-        border: 1px solid var(--border-color);
-        background: #fff;
-        cursor: pointer;
-        font-size: 12px;
-        font-weight: 600;
-        text-decoration: none;
-        color: var(--text-dark);
-        display: inline-block;
-    }
-    .btn-sm:hover { border-color: var(--brand-orange); color: var(--brand-orange); }
-    .btn-approve { background: #166534; color: #fff; border-color: #166534; }
-    .btn-approve:hover { background: #14532d; color: #fff; border-color: #14532d; }
-    .btn-reject { background: #dc2626; color: #fff; border-color: #dc2626; }
-    .btn-reject:hover { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 230px minmax(0, 1fr);
+            min-height: calc(100vh - 8px);
+        }
 
-    .admin-filter-form {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-bottom: 16px;
-    }
-    .admin-input {
-        padding: 8px 12px;
-        border: 1px solid var(--border-color);
-        border-radius: 8px;
-        font-size: 13.5px;
-    }
-    .admin-alert {
-        padding: 12px 16px;
-        border-radius: 8px;
-        margin-bottom: 16px;
-        font-size: 13.5px;
-        font-weight: 600;
-    }
-    .admin-alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-    .admin-alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        /* SIDEBAR */
+        .admin-sidebar {
+            position: sticky;
+            top: 8px;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 8px);
+            padding: 20px 14px 16px;
+            overflow-y: auto;
+            background: var(--admin-surface);
+            border-right: 1px solid var(--admin-border);
+        }
 
-    @media (max-width: 900px) {
-        .admin-layout { grid-template-columns: 1fr; }
-        .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    }
+        .admin-brand-wrap {
+            padding: 0 10px 18px;
+            border-bottom: 1px solid var(--admin-border);
+            margin-bottom: 16px;
+        }
 
-    .chart-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
-    }
+        .admin-brand,
+        .admin-topbar-brand {
+            display: inline-flex;
+            align-items: baseline;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--cho-green);
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            line-height: 1;
+            text-decoration: none;
+        }
 
-    .chart-grid canvas {
-        max-height: 280px;
-    }
+        .admin-brand .brand-amp,
+        .admin-topbar-brand .brand-amp {
+            color: var(--cho-orange);
+            font-weight: 900;
+        }
 
-    @media (max-width: 700px) {
-        .chart-grid { grid-template-columns: 1fr; }
-    }
-</style>
-@stack('admin-styles')
-@endpush
+        .admin-brand-sub {
+            display: block;
+            font-size: 11px;
+            color: var(--admin-muted);
+            margin-top: 6px;
+        }
 
-@section('content')
-<div class="admin-layout">
-    {{-- Sidebar Navigasi Admin --}}
-    <aside class="admin-sidebar">
-        <div class="sidebar-title">Panel Admin</div>
-        <ul class="sidebar-menu">
-            <li>
-                <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                    📊 Ringkasan Platform
+        .sidebar-title {
+            margin: 0 10px 8px;
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .sidebar-menu a,
+        .sidebar-menu .sidebar-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            border-radius: 8px;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .sidebar-menu .link-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-menu i {
+            width: 16px;
+            font-size: 15px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .sidebar-menu a:hover {
+            background: #f8fafc;
+            color: var(--cho-green-dark);
+        }
+
+        .sidebar-menu a:hover i {
+            color: var(--cho-green);
+        }
+
+        .sidebar-menu a.active {
+            background: var(--cho-green-light);
+            color: var(--cho-green-dark);
+            font-weight: 600;
+        }
+
+        .sidebar-menu a.active i {
+            color: var(--cho-green);
+        }
+
+        .sidebar-menu .sidebar-link.is-disabled {
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .sidebar-menu .sidebar-link.is-disabled i {
+            color: #cbd5e1;
+        }
+
+        .badge-pending {
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 99px;
+            background: #f1f5f9;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        /* SIDEBAR FOOTER */
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid var(--admin-border);
+            display: grid;
+            gap: 8px;
+        }
+
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 8px;
+        }
+
+        .admin-user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--cho-green-light);
+            color: var(--cho-green-dark);
+            font-weight: 700;
+            font-size: 13px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .admin-user-info { min-width: 0; line-height: 1.25; }
+
+        .admin-user-name {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--admin-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .admin-user-role {
+            font-size: 11px;
+            color: var(--admin-muted);
+        }
+
+        .admin-logout {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #fee2e2;
+            border-radius: 8px;
+            background: #fff5f5;
+            color: #b91c1c;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .admin-logout:hover { background: #fee2e2; }
+
+        /* MAIN CONTENT */
+        .admin-main {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 54px;
+            padding: 6px 3%;
+            background: var(--admin-surface);
+            border-bottom: 1px solid var(--admin-border);
+        }
+
+        .admin-topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--admin-text);
+        }
+
+        .admin-content {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 22px 28px 36px;
+        }
+
+        /* UTILITIES UNTUK HALAMAN ANAK */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .kpi-card {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px;
+        }
+        .kpi-card span { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .kpi-card h2 { font-size: 22px; margin: 6px 0 0; color: var(--text-dark); font-weight: 700; }
+
+        .panel-box {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .panel-box table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .panel-box th, .panel-box td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .panel-box th {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+        .status-pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .status-active { background: #dcfce7; color: #166534; }
+        .status-pending { background: #fef9c3; color: #854d0e; }
+        .status-rejected { background: #fee2e2; color: #991b1b; }
+
+        .btn-sm {
+            padding: 5px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--text-dark);
+            display: inline-block;
+        }
+        .btn-sm:hover { border-color: var(--brand-orange); color: var(--brand-orange); }
+        .btn-approve { background: #166534; color: #fff; border-color: #166534; }
+        .btn-approve:hover { background: #14532d; color: #fff; border-color: #14532d; }
+        .btn-reject { background: #dc2626; color: #fff; border-color: #dc2626; }
+        .btn-reject:hover { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+
+        .admin-filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .admin-input {
+            padding: 7px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 13px;
+            background: #fff;
+        }
+        .admin-alert {
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .admin-alert-success { background: #eef4e7; color: #456b2c; border: 1px solid #d1e4c5; }
+        .admin-alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+        @media (max-width: 900px) {
+            .admin-layout { grid-template-columns: 1fr; }
+            .admin-sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--admin-border); }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .admin-content { padding: 16px; }
+        }
+    </style>
+    @stack('admin-styles')
+</head>
+<body>
+    <div class="top-line"></div>
+
+    <div class="admin-layout">
+        {{-- SIDEBAR --}}
+        <aside class="admin-sidebar">
+            <div class="admin-brand-wrap">
+                <a class="admin-brand" href="{{ route('admin.dashboard') }}">
+                    <span>CHO</span><span class="brand-amp">&</span><span>CO</span>
                 </a>
-            </li>
-            <li>
-                <a href="{{ route('admin.pengguna.index') }}" class="{{ request()->routeIs('admin.pengguna.*') || request()->routeIs('admin.users.*') ? 'active' : '' }}">
-                    👥 Kelola Pengguna
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('admin.penjual.verifikasi') }}" class="{{ request()->routeIs('admin.penjual.*') ? 'active' : '' }}">
-                    🏪 Verifikasi Penjual
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('admin.produk.moderasi') }}" class="{{ request()->routeIs('admin.produk.*') ? 'active' : '' }}">
-                    📦 Moderasi Produk
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('admin.laporan') }}" class="{{ request()->routeIs('admin.laporan') ? 'active' : '' }}">
-                    💳 Laporan Transaksi
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('admin.kategori.index') }}" class="{{ request()->routeIs('admin.kategori.*') ? 'active' : '' }}">
-                    🏷️ Kategori &amp; Banner
-                </a>
-            </li>
-        </ul>
-    </aside>
+                <span class="admin-brand-sub">Portal Administrasi</span>
+            </div>
 
-    {{-- Konten Utama Admin --}}
-    <main>
-        @if (session('success'))
-            <div class="admin-alert admin-alert-success">{{ session('success') }}</div>
-        @endif
-        @if (session('error'))
-            <div class="admin-alert admin-alert-error">{{ session('error') }}</div>
-        @endif
+            <nav aria-label="Navigasi Admin">
+                <p class="sidebar-title">Menu Utama</p>
+                <ul class="sidebar-menu">
+                    <li>
+                        <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                            <span class="link-content"><i class="bi bi-grid-1x2"></i>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.pengguna.index') }}" class="{{ request()->routeIs('admin.pengguna.*') || request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                            <span class="link-content"><i class="bi bi-people"></i>Pengguna</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.penjual.verifikasi') }}" class="{{ request()->routeIs('admin.penjual.*') ? 'active' : '' }}">
+                            <span class="link-content"><i class="bi bi-shop"></i>Penjual</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('admin.produk.moderasi') }}" class="{{ request()->routeIs('admin.produk.*') ? 'active' : '' }}">
+                            <span class="link-content"><i class="bi bi-box-seam"></i>Produk</span>
+                        </a>
+                    </li>
+                    <li>
+                        <span class="sidebar-link is-disabled">
+                            <span class="link-content"><i class="bi bi-receipt"></i>Pesanan</span>
+                            <span class="badge-pending">Pending</span>
+                        </span>
+                    </li>
+                    <li>
+                        <span class="sidebar-link is-disabled">
+                            <span class="link-content"><i class="bi bi-credit-card"></i>Pembayaran</span>
+                            <span class="badge-pending">Pending</span>
+                        </span>
+                    </li>
+                    <li>
+                        <span class="sidebar-link is-disabled">
+                            <span class="link-content"><i class="bi bi-star"></i>Reviews</span>
+                            <span class="badge-pending">Pending</span>
+                        </span>
+                    </li>
+                    <li>
+                        <span class="sidebar-link is-disabled">
+                            <span class="link-content"><i class="bi bi-bar-chart-line"></i>Laporan</span>
+                            <span class="badge-pending">Pending</span>
+                        </span>
+                    </li>
+                </ul>
+            </nav>
 
-        @yield('admin-content')
-    </main>
-</div>
-@endsection
+            <div class="sidebar-footer">
+                <div class="admin-user">
+                    <div class="admin-user-avatar">
+                        {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
+                    </div>
+                    <div class="admin-user-info">
+                        <span class="admin-user-name">{{ auth()->user()->name ?? 'Admin Utama' }}</span>
+                        <span class="admin-user-role">Administrator</span>
+                    </div>
+                </div>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="admin-logout">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        {{-- MAIN AREA --}}
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div>
+                    <span class="admin-topbar-brand">CHO<span class="brand-amp">&</span>CO</span>
+                    <span style="color: #94a3b8; margin: 0 6px;">/</span>
+                    <span style="font-weight: 600; color: var(--admin-text);">@yield('page-title', 'Dashboard Admin')</span>
+                </div>
+                <div class="admin-topbar-right">
+                    <span>{{ auth()->user()->name ?? 'Admin Utama' }}</span>
+                    <div class="admin-user-avatar" style="width: 30px; height: 30px; font-size: 12px;">
+                        {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
+                    </div>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                @yield('admin-content')
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @stack('scripts')
+</body>
+</html>

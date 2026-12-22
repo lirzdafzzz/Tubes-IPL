@@ -27,7 +27,6 @@ class ProdukDemoSeeder extends Seeder
             ['email' => 'studio@choco.test'],
             [
                 'name' => 'CHO & CO Official Studio',
-                'role' => 'penjual',
                 'password' => Hash::make('password'),
             ]
         );
@@ -36,7 +35,6 @@ class ProdukDemoSeeder extends Seeder
             ['email' => 'urban@choco.test'],
             [
                 'name' => 'Urban Muse Boutique',
-                'role' => 'penjual',
                 'password' => Hash::make('password'),
             ]
         );
@@ -226,7 +224,6 @@ class ProdukDemoSeeder extends Seeder
                     ['email' => "{$emailSlug}@buyer.choco.test"],
                     [
                         'name' => $review['nama_pengulas'],
-                        'role' => 'pembeli',
                         'password' => Hash::make('password'),
                     ]
                 );
@@ -252,7 +249,6 @@ class ProdukDemoSeeder extends Seeder
             ['email' => 'nadia-putri@buyer.choco.test'],
             [
                 'name' => 'Nadia Putri',
-                'role' => 'pembeli',
                 'password' => Hash::make('password'),
             ]
         );
