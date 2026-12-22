@@ -19,7 +19,7 @@ return new class extends Migration
 
             $table->dateTime('tanggal_pesan')->useCurrent();
 
-            $table->string('status_pesanan')->default('pending');
+            $table->string('status_pesanan')->default('menunggu_pembayaran');
 
             $table->decimal('total_harga', 12, 2)->default(0);
 

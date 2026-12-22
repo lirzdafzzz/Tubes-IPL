@@ -21,8 +21,8 @@ return new class extends Migration
             $table->string('nama_produk');
             $table->string('kategori');
             $table->string('ukuran');
-            $table->string('warna');
-            $table->decimal('harga', 10, 2);
+            $table->string('warna')->nullable();
+            $table->decimal('harga', 12, 2);
             $table->integer('stok');
             $table->text('deskripsi');
             $table->string('gambar')->nullable();
