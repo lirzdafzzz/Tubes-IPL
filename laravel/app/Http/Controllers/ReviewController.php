@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ReviewFilterRequest;
 use App\Http\Requests\ReviewRequest;
+use App\Models\DetailPesanan;
 use App\Models\Produk;
 use App\Models\Review;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -49,6 +51,36 @@ class ReviewController extends Controller
         ]);
     }
 
+    public function mine(Request $request)
+    {
+        $pembeli = $request->user()->pembeli()->firstOrFail();
+        $detailPesanans = DetailPesanan::with(['produk.penjual', 'pesanan'])
+            ->whereHas('pesanan', function ($query) use ($pembeli) {
+                $query->where('id_pembeli', $pembeli->id)
+                    ->where('status_pesanan', 'selesai');
+            })
+            ->whereHas('produk')
+            ->get()
+            ->sortByDesc(fn ($detail) => $detail->pesanan->tanggal_pesan)
+            ->unique('id_produk')
+            ->values();
+        $ulasanPerProduk = Review::where('id_pembeli', $pembeli->id)
+            ->whereIn('id_produk', $detailPesanans->pluck('id_produk'))
+            ->get()
+            ->keyBy('id_produk');
+        $produkPerPesanan = $detailPesanans
+            ->map(fn ($detail) => [
+                'detail' => $detail,
+                'produk' => $detail->produk,
+                'pesanan' => $detail->pesanan,
+                'ulasan' => $ulasanPerProduk->get($detail->id_produk),
+                'gambarUrl' => $this->gambarUrl($detail->produk->gambar),
+            ])
+            ->groupBy(fn ($item) => $item['pesanan']->id);
+
+        return view('reviews.mine', compact('produkPerPesanan'));
+    }
+
     public function store(ReviewRequest $request, int $id)
     {
         $produk = Produk::findOrFail($id);
@@ -64,7 +96,11 @@ class ReviewController extends Controller
             'tanggal_review' => now(),
         ]);
 
-        return redirect()->route('produk.ulasan', $produk->id_produk)
+        $tujuan = $request->validated('kembali_ke') === 'ulasan-saya'
+            ? route('ulasan-saya')
+            : route('produk.ulasan', $produk->id_produk);
+
+        return redirect()->to($tujuan)
             ->with('success', 'Ulasan berhasil dikirim.');
     }
 
@@ -74,7 +110,10 @@ class ReviewController extends Controller
         abort_if((int) $review->id_produk !== (int) $produk->id_produk, 404);
         $this->authorize('update', $review);
 
-        $review->update($request->validated());
+        $review->update([
+            'rating' => $request->validated('rating'),
+            'komentar' => $request->validated('komentar'),
+        ]);
 
         return redirect()->route('produk.ulasan', $produk->id_produk)
             ->with('success', 'Ulasan berhasil diperbarui.');
@@ -88,6 +127,15 @@ class ReviewController extends Controller
         $review->delete();
 
         return redirect()->route('produk.ulasan', $produk->id_produk)
+            ->with('success', 'Ulasan berhasil dihapus.');
+    }
+
+    public function destroyMine(Review $review)
+    {
+        $this->authorize('delete', $review);
+        $review->delete();
+
+        return redirect()->route('ulasan-saya')
             ->with('success', 'Ulasan berhasil dihapus.');
     }
 

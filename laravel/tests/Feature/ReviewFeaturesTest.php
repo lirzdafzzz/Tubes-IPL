@@ -125,14 +125,70 @@ class ReviewFeaturesTest extends TestCase
         $this->assertDatabaseMissing('reviews', ['id_produk' => $produk->id_produk]);
     }
 
+    public function test_my_reviews_page_is_for_buyers_and_shows_only_completed_purchase_products(): void
+    {
+        [$buyer, $produk] = $this->seedBuyerAndProduct();
+        $otherBuyer = $this->createBuyer();
+        $produkLain = $this->createProduct($produk, 'Produk Pembeli Lain');
+        $this->createCompletedOrder($otherBuyer, $produkLain);
+
+        $this->get('/ulasan-saya')->assertRedirect('/login');
+
+        $page = $this->actingAs($buyer)->get('/ulasan-saya');
+        $page->assertOk()
+            ->assertSee($produk->nama_produk)
+            ->assertSee('Beri Ulasan')
+            ->assertSee('Tambah Foto/Video')
+            ->assertSee('Segera hadir')
+            ->assertDontSee('type="file"', false)
+            ->assertDontSee($produkLain->nama_produk);
+
+        $seller = User::where('role', 'penjual')->firstOrFail();
+        $this->actingAs($seller)->get('/ulasan-saya')->assertForbidden();
+    }
+
+    public function test_modal_store_returns_to_my_reviews_and_shows_review_actions(): void
+    {
+        [$buyer, $produk] = $this->seedBuyerAndProduct();
+
+        $this->actingAs($buyer)->post(route('produk.ulasan.store', $produk->id_produk), [
+            'rating' => 5,
+            'komentar' => 'Sepatu nyaman dipakai.',
+            'produk_id' => $produk->id_produk,
+            'kembali_ke' => 'ulasan-saya',
+        ])->assertRedirect(route('ulasan-saya'));
+
+        $this->get('/ulasan-saya')
+            ->assertOk()
+            ->assertSee('Ulasan Telah Diberikan')
+            ->assertSee('Ubah')
+            ->assertSee('Hapus');
+
+        $review = Review::where('id_pembeli', $buyer->pembeli->id)
+            ->where('id_produk', $produk->id_produk)
+            ->firstOrFail();
+        $this->actingAs($buyer)
+            ->delete(route('ulasan-saya.destroy', $review->id))
+            ->assertRedirect(route('ulasan-saya'));
+
+        $this->assertDatabaseMissing('reviews', ['id' => $review->id]);
+    }
+
     private function seedBuyerAndProduct(): array
     {
         $this->seed(DatabaseSeeder::class);
         $buyer = User::where('role', 'pembeli')->firstOrFail();
-        $produkContoh = Produk::firstOrFail();
-        $produk = Produk::create([
-            'id_penjual' => $produkContoh->id_penjual,
-            'nama_produk' => 'Produk untuk Uji Review',
+        $produk = $this->createProduct(Produk::firstOrFail(), 'Produk untuk Uji Review');
+        $this->createCompletedOrder($buyer->pembeli, $produk);
+
+        return [$buyer, $produk];
+    }
+
+    private function createProduct(Produk $reference, string $name): Produk
+    {
+        return Produk::create([
+            'id_penjual' => $reference->id_penjual,
+            'nama_produk' => $name,
             'kategori' => 'Sports',
             'ukuran' => 'All Size',
             'warna' => 'Hijau',
@@ -141,10 +197,12 @@ class ReviewFeaturesTest extends TestCase
             'deskripsi' => 'Produk untuk pengujian fitur ulasan.',
             'status' => 'disetujui',
         ]);
-        $pembeli = $buyer->pembeli;
+    }
 
+    private function createCompletedOrder(Pembeli $buyer, Produk $produk): void
+    {
         $pesanan = Pesanan::create([
-            'id_pembeli' => $pembeli->id,
+            'id_pembeli' => $buyer->id,
             'tanggal_pesan' => now(),
             'status_pesanan' => 'selesai',
             'total_harga' => $produk->harga,
@@ -157,8 +215,6 @@ class ReviewFeaturesTest extends TestCase
             'jumlah' => 1,
             'harga_satuan' => $produk->harga,
         ]);
-
-        return [$buyer, $produk];
     }
 
     private function createBuyer(): Pembeli

@@ -142,8 +142,8 @@ Aplikasi mencatat notifikasi terkait produk, pesanan, dan pembayaran. Notifikasi
 
 - Admin melihat ringkasan transaksi dan pendapatan.
 - Penjual melihat ringkasan penjualan tokonya sendiri.
-- Laporan dapat diunduh sebagai CSV.
-- PDF sisi server, laporan akuntansi, dan laporan pajak bukan bagian versi ini.
+- Laporan dapat diunduh sebagai CSV dan PDF sisi server.
+- Laporan akuntansi dan laporan pajak bukan bagian versi ini.
 
 ### 2.2 Out-of-Scope (Tidak Dibangun pada Versi Ini)
 
@@ -154,7 +154,6 @@ Aplikasi mencatat notifikasi terkait produk, pesanan, dan pembayaran. Notifikasi
 - Wishlist, kupon, chat pembeli-penjual, retur/refund, dan banner dinamis.
 - Balasan penjual pada review dan moderasi review oleh admin.
 - Status aktif/nonaktif akun dan penghapusan akun.
-- Ekspor PDF sisi server karena dependensi PDF belum tersedia.
 - Aplikasi mobile native, login sosial, multi-bahasa, dan deployment produksi.
 
 ---
@@ -169,7 +168,7 @@ Aplikasi mencatat notifikasi terkait produk, pesanan, dan pembayaran. Notifikasi
 4. **Autentikasi:** Session Laravel.
 5. **Version Control:** Git dan GitHub; pekerjaan dilakukan pada branch dan digabungkan melalui pull request.
 
-`barryvdh/laravel-dompdf`, Chart.js, Tailwind, dan Alpine.js tidak tercantum pada dependency frontend/backend saat ini. Penambahan library harus disepakati tim terlebih dahulu.
+`barryvdh/laravel-dompdf` v3.1.2 digunakan untuk ekspor PDF laporan dan membutuhkan PHP 8.1+. Batas minimum PHP proyek diselaraskan menjadi `^8.1`. Chart.js, Tailwind, dan Alpine.js tidak tercantum pada dependency frontend/backend saat ini.
 
 ### 3.2 Batasan Teknis
 

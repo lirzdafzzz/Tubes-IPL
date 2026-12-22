@@ -5,15 +5,15 @@
 > Aturan: Semua halaman pakai `@extends('layouts.app')` + `@section('content')`. Validasi lewat Form Request. Logika laporan di Service class. Hak akses lewat middleware role + Policy. Jangan ubah controller / route / migration milik anggota lain tanpa kesepakatan. Route ditulis dalam satu blok bertanda `// ===== F6: REVIEW DAN LAPORAN =====`.
 
 ## 0. Keputusan yang Harus Disepakati Dulu (Tanya Grup)
-- [ ] Boleh tambah kolom (bukan tabel) di `reviews`: `balasan`, `balasan_at`, `status`, `alasan_moderasi`? (kalau tidak boleh, jobdesk 2 dan 3 dicoret dari PRD)
-- [ ] Nama tabel produk di repo: benar `tb_produk` dengan PK `id_produk`? (cek isi `Schema::create(...)` di migration produk)
-- [ ] Status pesanan yang dihitung di laporan (usulan: `dibayar`, `diproses`, `dikirim`, `selesai`)
-- [ ] Produk terlaris dihitung dari `detail_pesanans` (usulan) atau kolom lain
+- [x] Boleh tambah kolom (bukan tabel) di `reviews`: `balasan`, `balasan_at`, `status`, `alasan_moderasi`? (kalau tidak boleh, jobdesk 2 dan 3 dicoret dari PRD)
+- [x] Nama tabel produk di repo: benar `tb_produk` dengan PK `id_produk`? (cek isi `Schema::create(...)` di migration produk)
+- [x] Status pesanan yang dihitung di laporan: `dibayar`, `diproses`, `dikirim`, `selesai`
+- [x] Produk terlaris dihitung dari `detail_pesanans`
 - [ ] Siapa yang membuat seeder pesanan per status (kalau belum ada, buat seeder sementara sendiri)
 
 ## 1. Database - Migration dan Seeder
-- [ ] Isi `up()` migration `reviews` sesuai PRD: `id_pembeli`, `id_produk`, `nama_pengulas`, `rating`, `komentar`, `tanggal_review` (+ 4 kolom tambahan jika disetujui)
-- [ ] Isi `up()` migration `laporans` sesuai PRD: `id_user`, `id_penjual` (nullable), `jenis`, `periode_awal`, `periode_akhir`, `total_transaksi`, `total_pendapatan`, `format`
+- [x] Isi `up()` migration `reviews` sesuai PRD: `id_pembeli`, `id_produk`, `nama_pengulas`, `rating`, `komentar`, `tanggal_review` (+ 4 kolom tambahan jika disetujui)
+- [x] Migration penyesuaian `laporans` untuk skema F6: `id_user`, `id_penjual` (nullable), `jenis`, `periode_awal`, `periode_akhir`, `total_transaksi`, `total_pendapatan`, `format`
 - [ ] FK ke produk memakai `constrained('tb_produk', 'id_produk')`
 - [ ] `php -l` kedua file migration: No syntax errors
 - [ ] `php artisan migrate:fresh` berhasil (17 tabel, termasuk `migrations`)
@@ -24,7 +24,7 @@
 
 ## 2. Model dan Relasi
 - [ ] `app/Models/Review.php`: `$fillable`, `belongsTo` Pembeli dan Produk (sebut kunci `id_pembeli`, `id_produk`)
-- [ ] `app/Models/Laporan.php`: `$fillable`, `$casts` tanggal, `belongsTo` User dan Penjual
+- [x] `app/Models/Laporan.php`: `$fillable`, `$casts` tanggal, `belongsTo` User dan Penjual
 - [ ] Minta pemilik model menambah relasi: `Produk::reviews()` (Anake) dan `Pembeli::reviews()` (Hafidz)
 - [ ] Cek model `Produk` memakai `$table = 'tb_produk'` dan `$primaryKey = 'id_produk'`
 
@@ -42,40 +42,40 @@
 - [ ] Route review dibungkus middleware `role:pembeli`
 
 ## 4. Jobdesk 2 - Balasan Penjual (butuh kolom tambahan)
-- [ ] `BalasanReviewRequest` (balasan wajib, maksimal 500 karakter)
-- [ ] `Penjual\ReviewController@balas`: simpan `balasan` dan `balasan_at`
-- [ ] Policy: penjual hanya membalas review pada produk miliknya (cek `tb_produk.id_penjual`)
-- [ ] View `reviews/_balasan.blade.php` (form balasan untuk penjual + tampilan balasan)
-- [ ] Route dibungkus middleware `role:penjual`
+- [x] `BalasanReviewRequest` (balasan wajib, maksimal 500 karakter)
+- [x] `Penjual\ReviewController@balas`: simpan `balasan` dan `balasan_at`
+- [x] Policy: penjual hanya membalas review pada produk miliknya (cek `tb_produk.id_penjual` dan `penjuals.id_user`)
+- [x] Halaman daftar ulasan dan form balasan penjual (`penjual/reviews/index.blade.php`)
+- [x] Route dibungkus middleware `role:penjual`
 
 ## 5. Jobdesk 3 - Moderasi Review (Admin) (butuh kolom tambahan)
-- [ ] `ModerasiReviewRequest` (alasan wajib saat menyembunyikan)
-- [ ] `Admin\ReviewController`: `index`, `sembunyikan`, `tampilkan`, `destroy`
-- [ ] View `admin/review/index.blade.php` (tabel review + filter status + tombol aksi)
-- [ ] Review `disembunyikan` tidak tampil di detail produk dan tidak masuk rata-rata
-- [ ] Modal konfirmasi untuk hapus dan sembunyikan
-- [ ] Route dibungkus middleware `role:admin`
+- [x] `ModerasiReviewRequest` (alasan wajib saat menyembunyikan dan menghapus)
+- [x] `Admin\ReviewController`: `index`, `sembunyikan`, `tampilkan`, `destroy`
+- [x] View `admin/reviews/index.blade.php` (tabel review + filter status + tombol aksi)
+- [x] Review `disembunyikan` tidak tampil di detail produk dan tidak masuk rata-rata
+- [x] Modal konfirmasi dengan alasan wajib untuk hapus dan sembunyikan
+- [x] Route dibungkus middleware `role:admin`
 
 ## 6. Jobdesk 4 - Laporan
-- [ ] `LaporanFilterRequest` (`periode_awal`, `periode_akhir`, awal tidak boleh setelah akhir)
-- [ ] `app/Services/LaporanService.php`: total transaksi, total pendapatan, produk terlaris, rekap per penjual
-- [ ] Query lewat `detail_pesanans` -> `tb_produk` -> `penjuals` (tabel `pesanans` tidak punya `id_penjual`)
-- [ ] Hanya pesanan dengan status yang disepakati di bagian 0
-- [ ] `Admin\LaporanController`: laporan seluruh platform + filter tanggal
-- [ ] `Penjual\LaporanController`: hanya laporan toko sendiri (cari `penjuals.id_user` = user login)
-- [ ] Simpan riwayat laporan ke tabel `laporans` (`id_user`, `id_penjual`, `jenis`, periode, total)
-- [ ] View `admin/laporan/index.blade.php` (form filter, kartu ringkasan, tabel produk terlaris dan per penjual)
-- [ ] View `penjual/laporan/index.blade.php`
-- [ ] Periode tanpa transaksi tampil 0, bukan error
-- [ ] Format harga `Rp 1.250.000` dan tanggal `04 Des 2026`
+- [x] `LaporanFilterRequest` (`periode_awal`, `periode_akhir`, awal tidak boleh setelah akhir)
+- [x] `app/Services/LaporanService.php`: total transaksi, total pendapatan, produk terlaris, rekap per penjual
+- [x] Query lewat `detail_pesanans` -> `tb_produk` -> `penjuals` (tabel `pesanans` tidak punya `id_penjual`)
+- [x] Hanya pesanan dengan status yang disepakati di bagian 0
+- [x] Controller admin: laporan seluruh platform + filter tanggal (`LaporanPenjualanController`)
+- [x] `Penjual\LaporanController`: hanya laporan toko sendiri (cari `penjuals.id_user` = user login)
+- [x] Simpan empat riwayat laporan per filter ke tabel `laporans`
+- [x] View admin baru `admin/laporan-f6/index.blade.php` (laporan legacy tidak diubah)
+- [x] View `penjual/laporan/index.blade.php`
+- [x] Periode tanpa transaksi tampil 0, bukan error
+- [x] Format harga `Rp 1.250.000` dan tanggal `04 Des 2026`
 
 ## 7. Jobdesk 5 - Ekspor PDF dan CSV
-- [ ] `composer require barryvdh/laravel-dompdf` (commit `composer.json` dan `composer.lock`, kabari grup untuk `composer install`)
-- [ ] View `laporan/pdf.blade.php` (CSS inline, tanpa CDN)
-- [ ] Tombol Unduh PDF di halaman laporan Admin dan Penjual
-- [ ] Ekspor CSV memakai `response()->streamDownload`
-- [ ] Isi kolom `format` (`pdf` atau `csv`) di `laporans` saat diunduh
-- [ ] Penjual tidak bisa mengunduh laporan penjual lain
+- [x] Pasang `barryvdh/laravel-dompdf` v3.1.2 yang kompatibel dengan Laravel 9 dan PHP 8.1+
+- [x] View `laporan/pdf.blade.php` dengan CSS inline tanpa CDN
+- [x] Tombol Unduh PDF di halaman laporan Admin dan Penjual
+- [x] Ekspor CSV memakai `response()->streamDownload`
+- [x] Isi kolom `format` (`pdf` atau `csv`) di `laporans` saat diunduh
+- [x] Penjual tidak bisa mengunduh data toko lain
 
 ## 8. Integrasi dengan Tim Lain (Bukan Dikerjakan, Hanya Disambung)
 - [ ] Minta Anake menyisipkan `@include('reviews._list')` di halaman detail produk
@@ -93,9 +93,10 @@
 - [ ] Test: pembeli tidak bisa menghapus review orang lain (403)
 - [ ] Test: penjual membalas review produk sendiri berhasil, produk orang lain ditolak
 - [ ] Test: admin menyembunyikan review, review hilang dari detail produk
-- [ ] Test: laporan sesuai periode, status pesanan, dan data seeder
-- [ ] Test: penjual hanya melihat laporan tokonya
-- [ ] Test: PDF dan CSV terunduh dan isinya sama dengan layar
+- [x] Test: laporan sesuai periode dan status pesanan
+- [x] Test: penjual hanya melihat laporan tokonya
+- [x] Test: pembeli/penjual membuka laporan Admin ditolak
+- [x] Test: PDF dan CSV terunduh dan isinya sesuai filter layar
 - [ ] Test: pembeli membuka halaman laporan Admin ditolak
 - [ ] (Bonus) PHPUnit feature test untuk review dan laporan
 

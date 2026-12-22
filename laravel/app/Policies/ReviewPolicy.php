@@ -10,6 +10,34 @@ use App\Models\User;
 
 class ReviewPolicy
 {
+    public function viewSellerReviews(User $user): bool
+    {
+        return $user->isPenjual() && $user->penjual()->exists();
+    }
+
+    public function reply(User $user, Review $review): bool
+    {
+        return $user->isPenjual()
+            && Produk::where('id_produk', $review->id_produk)
+                ->whereHas('penjual', fn ($query) => $query->where('id_user', $user->id))
+                ->exists();
+    }
+
+    public function viewAny(User $user): bool
+    {
+        return $user->isAdmin();
+    }
+
+    public function moderate(User $user, Review $review): bool
+    {
+        return $user->isAdmin();
+    }
+
+    public function forceDelete(User $user, Review $review): bool
+    {
+        return $user->isAdmin();
+    }
+
     public function create(User $user, Produk $produk): bool
     {
         $pembeli = $this->pembeli($user);

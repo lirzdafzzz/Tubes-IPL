@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\LaporanPenjualanController as AdminLaporanPenjualanController;
 use App\Http\Controllers\Admin\PanelController as AdminPanelController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -9,6 +11,8 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PaymentMethodController;
+use App\Http\Controllers\Penjual\ReviewController as PenjualReviewController;
+use App\Http\Controllers\Penjual\LaporanController as PenjualLaporanController;
 use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\ReviewController;
 use App\Support\DashboardRedirector;
@@ -50,7 +54,14 @@ Route::get('/produk/{id}/ulasan', [ReviewController::class, 'index'])
     ->whereNumber('id')
     ->name('produk.ulasan');
 
+Route::get('/ulasan-saya', [ReviewController::class, 'mine'])
+    ->middleware(['auth', 'role:pembeli'])
+    ->name('ulasan-saya');
+
 Route::middleware(['auth', 'role:pembeli'])->group(function () {
+    Route::delete('/ulasan-saya/{review}', [ReviewController::class, 'destroyMine'])
+        ->whereNumber('review')
+        ->name('ulasan-saya.destroy');
     Route::post('/produk/{id}/ulasan', [ReviewController::class, 'store'])
         ->whereNumber('id')
         ->name('produk.ulasan.store');
@@ -63,6 +74,50 @@ Route::middleware(['auth', 'role:pembeli'])->group(function () {
         ->whereNumber('review')
         ->name('produk.ulasan.destroy');
 });
+
+Route::middleware(['auth', 'role:penjual'])->prefix('penjual')->name('penjual.')->group(function () {
+    Route::get('/ulasan', [PenjualReviewController::class, 'index'])->name('reviews.index');
+    Route::put('/ulasan/{review}/balas', [PenjualReviewController::class, 'balas'])
+        ->whereNumber('review')
+        ->name('reviews.balas');
+});
+
+Route::middleware(['auth', 'role:admin'])->prefix('admin/kelola-review')->name('admin.reviews.')->group(function () {
+    Route::get('/', [AdminReviewController::class, 'index'])->name('index');
+    Route::patch('/{review}/sembunyikan', [AdminReviewController::class, 'sembunyikan'])
+        ->whereNumber('review')
+        ->name('sembunyikan');
+    Route::patch('/{review}/tampilkan', [AdminReviewController::class, 'tampilkan'])
+        ->whereNumber('review')
+        ->name('tampilkan');
+    Route::delete('/{review}', [AdminReviewController::class, 'destroy'])
+        ->whereNumber('review')
+        ->name('destroy');
+});
+
+Route::get('/admin/laporan-penjualan', [AdminLaporanPenjualanController::class, 'index'])
+    ->middleware(['auth', 'role:admin'])
+    ->name('admin.laporan-f6.index');
+
+Route::get('/admin/laporan-penjualan/pdf', [AdminLaporanPenjualanController::class, 'pdf'])
+    ->middleware(['auth', 'role:admin'])
+    ->name('admin.laporan-f6.pdf');
+
+Route::get('/admin/laporan-penjualan/csv', [AdminLaporanPenjualanController::class, 'csv'])
+    ->middleware(['auth', 'role:admin'])
+    ->name('admin.laporan-f6.csv');
+
+Route::get('/penjual/laporan', [PenjualLaporanController::class, 'index'])
+    ->middleware(['auth', 'role:penjual'])
+    ->name('penjual.laporan');
+
+Route::get('/penjual/laporan/pdf', [PenjualLaporanController::class, 'pdf'])
+    ->middleware(['auth', 'role:penjual'])
+    ->name('penjual.laporan.pdf');
+
+Route::get('/penjual/laporan/csv', [PenjualLaporanController::class, 'csv'])
+    ->middleware(['auth', 'role:penjual'])
+    ->name('penjual.laporan.csv');
 
 Route::get('/pembayaran', [PaymentMethodController::class, 'index'])
     ->name('pembayaran.index');

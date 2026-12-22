@@ -20,6 +20,8 @@ class Review extends Model
         'tanggal_review',
         'balasan',
         'balasan_at',
+        'status',
+        'alasan_moderasi',
     ];
 
     protected $casts = [
