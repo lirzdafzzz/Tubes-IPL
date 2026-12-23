@@ -155,7 +155,17 @@ class Produk extends Model
     public function getGambarUrlAttribute(): string
     {
         if (empty($this->gambar)) {
-            return asset('images/demo/placeholder-product.svg');
+            $fallback = match (Str::lower((string) $this->kategori)) {
+                'wanita' => 'images/produks/linen-midi-dress.jpg',
+                'pria' => 'images/produks/oxford-slim-shirt.jpg',
+                'sports' => 'images/produks/running-sneakers.jpg',
+                'anak' => 'images/produks/kids-cotton-playset.jpg',
+                'luxury' => 'images/produks/leather-tote-bag.jpg',
+                'beauty' => 'images/produks/hydrating-serum.jpg',
+                default => 'images/produks/linen-midi-dress.jpg',
+            };
+
+            return asset($fallback);
         }
 
         if (Str::startsWith($this->gambar, ['http://', 'https://', '/'])) {

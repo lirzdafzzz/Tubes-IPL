@@ -89,8 +89,9 @@ class DemoDataSeeder extends Seeder
 
         foreach ($katalog as $index => $item) {
             $idPenjual = $index % 2 === 0 ? $penjualUtama->id : $penjualKedua->id;
+            $gambar = $this->resolveProductPhoto($item['nama'], $item['kategori']);
 
-            Produk::firstOrCreate(
+            $produk = Produk::firstOrCreate(
                 ['id_penjual' => $idPenjual, 'nama_produk' => $item['nama']],
                 [
                     'kategori' => $item['kategori'],
@@ -99,10 +100,14 @@ class DemoDataSeeder extends Seeder
                     'harga' => $item['harga'],
                     'stok' => $item['stok'],
                     'deskripsi' => 'Produk fashion pilihan berbahan nyaman untuk gaya kasual maupun semi-formal sehari-hari.',
-                    'gambar' => null,
+                    'gambar' => $gambar,
                     'status' => $item['status'],
                 ]
             );
+
+            if (empty($produk->gambar)) {
+                $produk->update(['gambar' => $gambar]);
+            }
         }
 
         if (Pesanan::count() === 0) {
@@ -173,5 +178,32 @@ class DemoDataSeeder extends Seeder
                 ['status_baca' => false, 'tanggal_kirim' => now()]
             );
         }
+    }
+
+    private function resolveProductPhoto(string $nama, string $kategori): string
+    {
+        $n = strtolower($nama);
+
+        return match (true) {
+            str_contains($n, 'batik') => 'images/produks/batik-shirt.jpg',
+            str_contains($n, 'topi') => 'images/produks/baseball-cap.jpg',
+            str_contains($n, 'tas anak') => 'images/produks/kids-backpack.jpg',
+            str_contains($n, 'tote') || str_contains($n, 'sabuk') => 'images/produks/leather-tote-bag.jpg',
+            str_contains($n, 'sepatu') || str_contains($n, 'heels') || str_contains($n, 'loafer') => 'images/produks/running-sneakers.jpg',
+            str_contains($n, 'cardigan') || str_contains($n, 'syal') || str_contains($n, 'hoodie') => 'images/produks/oversized-knit-cardigan.jpg',
+            str_contains($n, 'dress') => 'images/produks/linen-midi-dress.jpg',
+            str_contains($n, 'kulot') || str_contains($n, 'rok') => 'images/produks/pleated-satin-skirt.jpg',
+            str_contains($n, 'celana') => 'images/produks/chino-relaxed-trouser.jpg',
+            str_contains($n, 'kemeja') => 'images/produks/oxford-slim-shirt.jpg',
+            str_contains($n, 'anak') => 'images/produks/kids-cotton-playset.jpg',
+            str_contains($n, 'kaos') || str_contains($n, 'jaket') => 'images/produks/dryfit-training-tee.jpg',
+            strtolower($kategori) === 'beauty' => 'images/produks/hydrating-serum.jpg',
+            strtolower($kategori) === 'wanita' => 'images/produks/linen-midi-dress.jpg',
+            strtolower($kategori) === 'pria' => 'images/produks/oxford-slim-shirt.jpg',
+            strtolower($kategori) === 'sports' => 'images/produks/running-sneakers.jpg',
+            strtolower($kategori) === 'anak' => 'images/produks/kids-cotton-playset.jpg',
+            strtolower($kategori) === 'luxury' => 'images/produks/leather-tote-bag.jpg',
+            default => 'images/produks/linen-midi-dress.jpg',
+        };
     }
 }
