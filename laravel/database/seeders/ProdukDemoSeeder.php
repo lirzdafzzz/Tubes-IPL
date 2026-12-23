@@ -61,7 +61,7 @@ class ProdukDemoSeeder extends Seeder
             ]
         );
 
-        if (Produk::count() > 0) {
+        if (Produk::where('nama_produk', 'Linen Breeze Midi Dress')->exists()) {
             return;
         }
 

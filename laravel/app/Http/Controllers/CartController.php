@@ -46,20 +46,16 @@ class CartController extends Controller
     }
 
     /**
- * Menambahkan produk ke keranjang.
- */
-public function tambah(Request $request, $id_produk)
-{
-    $request->validate([
-        'jumlah' => 'required|integer|min:1',
-    ]);
-
-    $produk = Produk::where('id_produk', $id_produk)
-        ->where('status', Produk::STATUS_DISETUJUI)
-        ->firstOrFail();
+     * Menambahkan produk ke keranjang.
+     */
+    public function tambah(AddCartItemRequest $request, $id_produk)
+    {
+        $produk = Produk::where('id_produk', $id_produk)
+            ->where('status', Produk::STATUS_DISETUJUI)
+            ->firstOrFail();
 
         $keranjang = $this->getKeranjang();
-        $jumlah = $request->integer('jumlah');
+        $jumlah = (int) $request->validated()['jumlah'];
 
         DB::transaction(function () use ($keranjang, $produk, $jumlah) {
             $keranjang = Keranjang::whereKey($keranjang->id)

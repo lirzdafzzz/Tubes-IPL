@@ -193,48 +193,48 @@
                 <p class="mb-0 text-secondary" style="white-space: pre-line;">{{ $produk->deskripsi }}</p>
             </div>
 
-            <!-- CEK STOK & JUMLAH -->
-            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
-                <div class="small fw-semibold text-uppercase text-muted">Jumlah:</div>
-                <div class="input-group input-group-sm" style="width: 130px;">
-                    <button type="button" class="btn btn-outline-secondary" id="qty-minus" @disabled($produk->stok <= 0)>-</button>
-                    <input
-                        type="number"
-                        id="qty-input"
-                        class="form-control text-center"
-                        value="{{ $produk->stok > 0 ? 1 : 0 }}"
-                        min="{{ $produk->stok > 0 ? 1 : 0 }}"
-                        max="{{ $produk->stok }}"
-                        data-max-stok="{{ $produk->stok }}"
-                        @disabled($produk->stok <= 0)>
-                    <button type="button" class="btn btn-outline-secondary" id="qty-plus" @disabled($produk->stok <= 0)>+</button>
+            <!-- CEK STOK & JUMLAH + FORM KERANJANG (F4) -->
+            <form action="{{ route('cart.tambah', $produk->id_produk) }}" method="POST" class="mb-3">
+                @csrf
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                    <div class="small fw-semibold text-uppercase text-muted">Jumlah:</div>
+                    <div class="input-group input-group-sm" style="width: 130px;">
+                        <button type="button" class="btn btn-outline-secondary" id="qty-minus" @disabled($produk->stok <= 0)>-</button>
+                        <input
+                            type="number"
+                            id="qty-input"
+                            name="jumlah"
+                            class="form-control text-center"
+                            value="{{ $produk->stok > 0 ? 1 : 0 }}"
+                            min="{{ $produk->stok > 0 ? 1 : 0 }}"
+                            max="{{ $produk->stok }}"
+                            data-max-stok="{{ $produk->stok }}"
+                            @disabled($produk->stok <= 0)>
+                        <button type="button" class="btn btn-outline-secondary" id="qty-plus" @disabled($produk->stok <= 0)>+</button>
+                    </div>
+                    <span id="stok-check-msg" class="small {{ $produk->stok > 0 ? 'text-success' : 'text-danger' }}">
+                        @if ($produk->stok > 0)
+                            Stok siap dikirim (maks. {{ $produk->stok }} pcs)
+                        @else
+                            Maaf, stok tidak mencukupi
+                        @endif
+                    </span>
                 </div>
-                <span id="stok-check-msg" class="small {{ $produk->stok > 0 ? 'text-success' : 'text-danger' }}">
-                    @if ($produk->stok > 0)
-                        Stok siap dikirim (maks. {{ $produk->stok }} pcs)
-                    @else
-                        Maaf, stok tidak mencukupi
-                    @endif
-                </span>
-            </div>
 
-            <div class="d-flex flex-wrap gap-2 align-items-center">
-                <button
-                    type="button"
-                    class="btn btn-cho px-4 py-2 fw-semibold"
-                    id="btn-keranjang-info"
-                    @disabled($produk->stok <= 0)>
-                    <i class="bi bi-bag-plus me-1"></i>
-                    {{ $produk->stok > 0 ? 'Tambah ke Keranjang' : 'Stok Habis' }}
-                </button>
-                <a href="{{ route('katalog.index') }}" class="btn btn-outline-secondary px-3 py-2">
-                    <i class="bi bi-arrow-left me-1"></i> Kembali ke Katalog
-                </a>
-            </div>
-            <div id="keranjang-feedback" class="small text-muted mt-2 d-none">
-                <i class="bi bi-info-circle me-1"></i>
-                Varian dipilih (<span id="summary-varian"></span>). Fitur keranjang siap terhubung dengan modul cart-checkout.
-            </div>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <button
+                        type="submit"
+                        class="btn btn-cho px-4 py-2 fw-semibold"
+                        id="btn-keranjang-info"
+                        @disabled($produk->stok <= 0)>
+                        <i class="bi bi-bag-plus me-1"></i>
+                        {{ $produk->stok > 0 ? 'Tambah ke Keranjang' : 'Stok Habis' }}
+                    </button>
+                    <a href="{{ route('katalog.index') }}" class="btn btn-outline-secondary px-3 py-2">
+                        <i class="bi bi-arrow-left me-1"></i> Kembali ke Katalog
+                    </a>
+                </div>
+            </form>
         </div>
     </div>
 </div>

@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('name', 100);
             $table->string('email', 150)->unique();
             $table->string('password');
-            $table->enum('role', ['pembeli', 'penjual', 'admin']);
+            $table->enum('role', ['pembeli', 'penjual', 'admin'])->default('pembeli');
             $table->enum('status', ['aktif', 'nonaktif'])->default('aktif');
             $table->string('foto')->nullable();
             $table->rememberToken();

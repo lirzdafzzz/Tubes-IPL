@@ -183,7 +183,7 @@
                 </button>
             </form>
 
-            <div class="cho-header-actions d-flex align-items-center gap-3">
+            <div class="cho-header-actions d-flex flex-wrap align-items-center gap-3">
                 <a href="{{ route('katalog.index') }}" class="d-flex align-items-center gap-1">
                     <i class="bi bi-grid"></i>
                     <span>Katalog</span>
@@ -192,13 +192,41 @@
                     <i class="bi bi-shop"></i>
                     <span>Dashboard Penjual</span>
                 </a>
-                <a href="{{ route('admin.moderasi.index') }}" class="d-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-secondary-subtle bg-white">
-                    <i class="bi bi-shield-check"></i>
-                    <span>Moderasi Admin</span>
-                </a>
-                <a href="{{ url('/login') }}" title="Akun">
-                    <i class="bi bi-person-fill fs-5"></i>
-                </a>
+                @auth
+                    @if (auth()->user()->role === 'admin')
+                        <a href="{{ route('admin.dashboard') }}" class="d-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-dark-subtle bg-white">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard Admin</span>
+                        </a>
+                    @else
+                        <a href="{{ route('admin.moderasi.index') }}" class="d-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-secondary-subtle bg-white">
+                            <i class="bi bi-shield-check"></i>
+                            <span>Moderasi Admin</span>
+                        </a>
+                    @endif
+                    <a href="{{ route('cart.index') }}" title="Keranjang">
+                        <i class="bi bi-bag fs-5"></i>
+                    </a>
+                    <a href="{{ route('profil.edit') }}" class="d-flex align-items-center gap-1" title="Profil">
+                        <i class="bi bi-person-circle fs-5"></i>
+                        <span>{{ auth()->user()->name }}</span>
+                    </a>
+                    <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill py-0 px-2">
+                            Keluar
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('admin.moderasi.index') }}" class="d-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-secondary-subtle bg-white">
+                        <i class="bi bi-shield-check"></i>
+                        <span>Moderasi Admin</span>
+                    </a>
+                    <a href="{{ route('login') }}" class="d-flex align-items-center gap-1" title="Masuk">
+                        <i class="bi bi-person-fill fs-5"></i>
+                        <span>Login</span>
+                    </a>
+                @endauth
             </div>
         </div>
     </header>
