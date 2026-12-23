@@ -89,8 +89,9 @@ class DemoDataSeeder extends Seeder
 
         foreach ($katalog as $index => $item) {
             $idPenjual = $index % 2 === 0 ? $penjualUtama->id : $penjualKedua->id;
+            $gambar = $this->resolveProductPhoto($item['nama'], $item['kategori']);
 
-            Produk::firstOrCreate(
+            $produk = Produk::firstOrCreate(
                 ['id_penjual' => $idPenjual, 'nama_produk' => $item['nama']],
                 [
                     'kategori' => $item['kategori'],
@@ -99,10 +100,14 @@ class DemoDataSeeder extends Seeder
                     'harga' => $item['harga'],
                     'stok' => $item['stok'],
                     'deskripsi' => 'Produk fashion pilihan berbahan nyaman untuk gaya kasual maupun semi-formal sehari-hari.',
-                    'gambar' => null,
+                    'gambar' => $gambar,
                     'status' => $item['status'],
                 ]
             );
+
+            if (empty($produk->gambar)) {
+                $produk->update(['gambar' => $gambar]);
+            }
         }
 
         if (Pesanan::count() === 0) {
@@ -173,5 +178,68 @@ class DemoDataSeeder extends Seeder
                 ['status_baca' => false, 'tanggal_kirim' => now()]
             );
         }
+    }
+
+    private function resolveProductPhoto(string $nama, string $kategori): string
+    {
+        $uniqueMap = [
+            // Wanita
+            'Kemeja Linen Relaxed Fit' => 'images/produks/demo-kemeja-linen-wanita.jpg',
+            'Celana Kulot Pleated Linen' => 'images/produks/demo-celana-kulot-linen.webp',
+            'Kemeja Batik Modern Slim' => 'images/produks/batik-shirt.jpg',
+            'Cardigan Rajut Cable Knit' => 'images/produks/demo-cardigan-rajut.webp',
+            'Tote Bag Kanvas Tebal' => 'images/produks/demo-tote-bag-kanvas.webp',
+            'Syal Rajut Hangat Musim Hujan' => 'images/produks/demo-syal-rajut.webp',
+            'Sepatu Heels Wanita' => 'images/produks/demo-sepatu-heels-wanita.webp',
+            'Dress Batik Wanita' => 'images/produks/demo-dress-batik-wanita.webp',
+
+            // Pria
+            'Kaos Oversize Cotton Combed' => 'images/produks/demo-kaos-oversize.jpg',
+            'Kaos Henley Lengan Panjang' => 'images/produks/demo-kaos-henley.jpg',
+            'Kaos Stripe Vintage Retro' => 'images/produks/demo-kaos-stripe.webp',
+            'Kaos Graphic Minimalist' => 'images/produks/demo-kaos-graphic.jpg',
+            'Kemeja Flanel Kotak Klasik' => 'images/produks/demo-kemeja-flanel.webp',
+            'Kemeja Oxford Smart Casual' => 'images/produks/demo-kemeja-oxford-casual.webp',
+            'Celana Chino Slim Tapered' => 'images/produks/demo-celana-chino-slim.webp',
+            'Celana Cargo Streetwear' => 'images/produks/demo-celana-cargo.jpg',
+            'Celana Denim Straight Cut' => 'images/produks/demo-celana-denim.webp',
+            'Topi Baseball Twill Polos' => 'images/produks/baseball-cap.jpg',
+            'Sepatu Sneakers Pria' => 'images/produks/demo-sneakers-pria.webp',
+            'Kemeja Batik Pria Lengan Panjang' => 'images/produks/demo-kemeja-batik-pria.webp',
+
+            // Sports
+            'Jaket Bomber Parasut Windbreaker' => 'images/produks/demo-jaket-bomber.jpg',
+            'Hoodie Fleece Heavyweight' => 'images/produks/demo-hoodie-fleece.jpg',
+            'Kaos Olahraga Dry Fit Pria' => 'images/produks/demo-kaos-dryfit-pria.webp',
+            'Celana Training Jogger' => 'images/produks/demo-celana-jogger.webp',
+            'Jaket Windbreaker Olahraga' => 'images/produks/demo-jaket-windbreaker.jpg',
+            'Kaos Olahraga Dry Fit Wanita' => 'images/produks/demo-kaos-dryfit-wanita.jpg',
+            'Sepatu Lari Running' => 'images/produks/demo-sepatu-lari.webp',
+            'Topi Sport Baseball' => 'images/produks/demo-topi-sport.webp',
+
+            // Anak
+            'Kaos Anak Cotton Combed' => 'images/produks/demo-kaos-anak.webp',
+            'Kemeja Anak Flanel' => 'images/produks/demo-kemeja-anak.webp',
+            'Celana Anak Chino' => 'images/produks/demo-celana-anak.webp',
+            'Sepatu Anak Sneakers' => 'images/produks/demo-sepatu-anak.webp',
+            'Tas Anak Sekolah' => 'images/produks/kids-backpack.jpg',
+            'Kemeja Batik Anak' => 'images/produks/demo-kemeja-batik-anak.webp',
+
+            // Luxury
+            'Jaket Denim Trucker Wash' => 'images/produks/demo-jaket-denim.webp',
+            'Sabuk Kulit Minimalis' => 'images/produks/demo-sabuk-kulit.webp',
+            'Jaket Kulit Premium' => 'images/produks/demo-jaket-kulit.jpg',
+            'Sepatu Loafer Kulit' => 'images/produks/demo-sepatu-loafer.webp',
+
+            // Beauty
+            'Serum Wajah Vitamin C' => 'images/produks/demo-serum-vitc.webp',
+            'Bedak Compact Natural' => 'images/produks/demo-bedak-compact.webp',
+            'Shampo Haircare Anti Rontok' => 'images/produks/demo-shampo-haircare.webp',
+            'Lipstik Matte Tahan Lama' => 'images/produks/demo-lipstik-matte.webp',
+            'Kuas Makeup Set 8pcs' => 'images/produks/demo-kuas-makeup.webp',
+            'Parfum Floral 50ml' => 'images/produks/demo-parfum-floral.webp',
+        ];
+
+        return $uniqueMap[$nama] ?? 'images/produks/linen-midi-dress.jpg';
     }
 }
