@@ -28,6 +28,8 @@ class ProdukDemoSeeder extends Seeder
             [
                 'name' => 'CHO & CO Official Studio',
                 'password' => Hash::make('password'),
+                'role' => 'penjual',
+                'status' => 'aktif',
             ]
         );
 
@@ -36,6 +38,8 @@ class ProdukDemoSeeder extends Seeder
             [
                 'name' => 'Urban Muse Boutique',
                 'password' => Hash::make('password'),
+                'role' => 'penjual',
+                'status' => 'aktif',
             ]
         );
 
@@ -71,7 +75,7 @@ class ProdukDemoSeeder extends Seeder
                 'harga' => 349000,
                 'stok' => 18,
                 'deskripsi' => 'Midi dress berbahan linen premium yang adem dan jatuh elegan. Cocok untuk suasana santai maupun acara semi-formal.',
-                'gambar' => 'images/demo/dress-wanita.svg',
+                'gambar' => 'images/produks/linen-midi-dress.jpg',
                 'status' => Produk::STATUS_ACTIVE,
                 'reviews' => [
                     ['nama_pengulas' => 'Nadia Putri', 'rating' => 5, 'komentar' => 'Bahannya adem banget dan potongannya pas di badan.'],
@@ -87,7 +91,7 @@ class ProdukDemoSeeder extends Seeder
                 'harga' => 279000,
                 'stok' => 4,
                 'deskripsi' => 'Rok lipit berbahan satin lembut dengan siluet A-line yang mudah dipadukan dengan blouse atau knitwear.',
-                'gambar' => 'images/demo/dress-wanita.svg',
+                'gambar' => 'images/produks/pleated-satin-skirt.jpg',
                 'status' => Produk::STATUS_ACTIVE,
                 'reviews' => [
                     ['nama_pengulas' => 'Clarissa', 'rating' => 5, 'komentar' => 'Kilap satinnya mewah tapi tidak berlebihan.'],
@@ -102,7 +106,7 @@ class ProdukDemoSeeder extends Seeder
                 'harga' => 299000,
                 'stok' => 24,
                 'deskripsi' => 'Kemeja Oxford katun 100% dengan potongan slim fit modern. Nyaman dipakai kerja maupun hangout akhir pekan.',
-                'gambar' => 'images/demo/kemeja-pria.svg',
+                'gambar' => 'images/produks/oxford-slim-shirt.jpg',
                 'status' => Produk::STATUS_ACTIVE,
                 'reviews' => [
                     ['nama_pengulas' => 'Dimas Pratama', 'rating' => 5, 'komentar' => 'Cutting slim fit-nya pas, kain tebal tapi tetap sejuk.'],
@@ -118,7 +122,7 @@ class ProdukDemoSeeder extends Seeder
                 'harga' => 329000,
                 'stok' => 0,
                 'deskripsi' => 'Celana chino katun stretch dengan potongan relaxed yang fleksibel dan rapi sepanjang hari.',
-                'gambar' => 'images/demo/kemeja-pria.svg',
+                'gambar' => 'images/produks/chino-relaxed-trouser.jpg',
                 'status' => Produk::STATUS_DITOLAK,
                 'alasan_penolakan' => 'Foto produk belum menampilkan detail bahan dan tabel ukuran lengkap. Mohon lengkapi deskripsi serta unggah foto lebih jelas.',
                 'moderated_at' => now()->subDay(),
@@ -133,7 +137,7 @@ class ProdukDemoSeeder extends Seeder
                 'harga' => 389000,
                 'stok' => 9,
                 'deskripsi' => 'Cardigan rajut lembut dengan potongan oversized yang hangat dan ringan untuk layering sehari-hari.',
-                'gambar' => 'images/demo/dress-wanita.svg',
+                'gambar' => 'images/produks/oversized-knit-cardigan.jpg',
                 'status' => Produk::STATUS_MENUNGGU,
                 'reviews' => [],
             ],
@@ -146,7 +150,7 @@ class ProdukDemoSeeder extends Seeder
                 'harga' => 189000,
                 'stok' => 15,
                 'deskripsi' => 'Setelan kaus dan celana pendek anak berbahan katun combed lembut, ramah kulit dan menyerap keringat.',
-                'gambar' => 'images/demo/setelan-anak.svg',
+                'gambar' => 'images/produks/kids-cotton-playset.jpg',
                 'status' => Produk::STATUS_ACTIVE,
                 'reviews' => [
                     ['nama_pengulas' => 'Bunda Arka', 'rating' => 5, 'komentar' => 'Anak saya suka banget, bahannya lembut dan warnanya cerah.'],
@@ -161,7 +165,7 @@ class ProdukDemoSeeder extends Seeder
                 'harga' => 1250000,
                 'stok' => 3,
                 'deskripsi' => 'Tas tote berbahan kulit sintetis premium bertekstur dengan kompartemen laptop 14 inci dan aksen hardware emas.',
-                'gambar' => 'images/demo/tas-luxury.svg',
+                'gambar' => 'images/produks/leather-tote-bag.jpg',
                 'status' => Produk::STATUS_ACTIVE,
                 'reviews' => [
                     ['nama_pengulas' => 'Evelyn H.', 'rating' => 5, 'komentar' => 'Muat banyak barang kantor dan tampilannya sangat berkelas.'],
@@ -176,7 +180,7 @@ class ProdukDemoSeeder extends Seeder
                 'harga' => 599000,
                 'stok' => 12,
                 'deskripsi' => 'Sepatu lari ringan dengan bantalan midsole responsif dan upper mesh breathable untuk latihan harian.',
-                'gambar' => 'images/demo/sepatu-sports.svg',
+                'gambar' => 'images/produks/running-sneakers.jpg',
                 'status' => Produk::STATUS_ACTIVE,
                 'reviews' => [
                     ['nama_pengulas' => 'Fajar Nugroho', 'rating' => 5, 'komentar' => 'Empuk buat lari 5K, ukurannya juga akurat.'],
@@ -191,7 +195,7 @@ class ProdukDemoSeeder extends Seeder
                 'harga' => 169000,
                 'stok' => 30,
                 'deskripsi' => 'Kaus olahraga quick-dry dengan sirkulasi udara optimal untuk gym, lari, dan aktivitas outdoor.',
-                'gambar' => 'images/demo/sepatu-sports.svg',
+                'gambar' => 'images/produks/dryfit-training-tee.jpg',
                 'status' => Produk::STATUS_ACTIVE,
                 'reviews' => [],
             ],
@@ -204,7 +208,7 @@ class ProdukDemoSeeder extends Seeder
                 'harga' => 215000,
                 'stok' => 20,
                 'deskripsi' => 'Serum wajah ringan dengan niacinamide dan hyaluronic acid untuk menjaga kelembapan dan kecerahan kulit.',
-                'gambar' => 'images/demo/skincare-beauty.svg',
+                'gambar' => 'images/produks/hydrating-serum.jpg',
                 'status' => Produk::STATUS_ACTIVE,
                 'reviews' => [
                     ['nama_pengulas' => 'Salsa M.', 'rating' => 5, 'komentar' => 'Cepat meresap dan bikin kulit terasa lembap seharian.'],
@@ -225,6 +229,8 @@ class ProdukDemoSeeder extends Seeder
                     [
                         'name' => $review['nama_pengulas'],
                         'password' => Hash::make('password'),
+                        'role' => 'pembeli',
+                        'status' => 'aktif',
                     ]
                 );
                 $pembeli = Pembeli::firstOrCreate(['id_user' => $buyerUser->id]);
@@ -250,6 +256,8 @@ class ProdukDemoSeeder extends Seeder
             [
                 'name' => 'Nadia Putri',
                 'password' => Hash::make('password'),
+                'role' => 'pembeli',
+                'status' => 'aktif',
             ]
         );
         $demoBuyer = Pembeli::firstOrCreate(['id_user' => $demoBuyerUser->id]);

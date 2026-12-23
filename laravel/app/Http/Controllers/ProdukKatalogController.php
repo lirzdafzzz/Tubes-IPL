@@ -67,10 +67,7 @@ class ProdukKatalogController extends Controller
             ->limit(4)
             ->get();
 
-        $galeri = array_values(array_unique([
-            $produk->gambar_url,
-            asset('images/demo/placeholder-product.svg'),
-        ]));
+        $galeri = [$produk->gambar_url];
 
         $stokStatus = match (true) {
             $produk->stok <= 0 => 'habis',
@@ -118,6 +115,8 @@ class ProdukKatalogController extends Controller
                 [
                     'name' => $namaPengulas,
                     'password' => Hash::make(Str::random(16)),
+                    'role' => 'pembeli',
+                    'status' => 'aktif',
                 ]
             );
 
