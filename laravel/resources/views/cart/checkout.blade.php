@@ -86,10 +86,7 @@
                     @foreach($keranjang->itemKeranjangs as $item)
                         <article class="cart-item">
                             <div class="product-image">
-                                @if($item->produk->gambar)<img src="{{ asset('storage/' . $item->produk->gambar) }}" alt="{{ $item->produk->nama_produk }}">
-                                @else
-                                    <svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#eef9fb"/><path d="M18 45c5-2 8-7 10-12l7-12 9 5 3 13c6 3 9 6 9 10H14c0-2 1-3 4-4z" fill="#4e9aa6"/><path d="M24 32l10 4M22 37l12 5M21 42l10 4" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>
-                                @endif
+                                <img src="{{ $item->produk->gambar_url }}" alt="{{ $item->produk->nama_produk }}">
                             </div>
                             <div><div class="product-name">{{ $item->produk->nama_produk }}</div><div class="product-meta">Ukuran: {{ $item->produk->ukuran }} • Warna: {{ $item->produk->warna ?: '-' }} • Stok: {{ $item->produk->stok }}</div></div>
                             <div class="item-price">Rp {{ number_format($item->produk->harga, 0, ',', '.') }} × {{ $item->jumlah }}<strong>Subtotal: Rp {{ number_format($item->subtotal, 0, ',', '.') }}</strong></div>

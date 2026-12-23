@@ -184,47 +184,47 @@
             </form>
 
             <div class="cho-header-actions d-flex flex-wrap align-items-center gap-3">
-                <a href="{{ route('katalog.index') }}" class="d-flex align-items-center gap-1">
-                    <i class="bi bi-grid"></i>
-                    <span>Katalog</span>
-                </a>
-                <a href="{{ route('penjual.dashboard') }}" class="d-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-primary-subtle bg-white">
-                    <i class="bi bi-shop"></i>
-                    <span>Dashboard Penjual</span>
-                </a>
                 @auth
                     @if (auth()->user()->role === 'admin')
-                        <a href="{{ route('admin.dashboard') }}" class="d-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-dark-subtle bg-white">
+                        <a href="{{ route('admin.dashboard') }}" class="d-flex align-items-center gap-1">
                             <i class="bi bi-speedometer2"></i>
-                            <span>Dashboard Admin</span>
+                            <span>Panel Admin</span>
+                        </a>
+                    @elseif (auth()->user()->role === 'penjual')
+                        <a href="{{ route('penjual.dashboard') }}" class="d-flex align-items-center gap-1">
+                            <i class="bi bi-shop"></i>
+                            <span>Toko Saya</span>
                         </a>
                     @else
-                        <a href="{{ route('admin.moderasi.index') }}" class="d-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-secondary-subtle bg-white">
-                            <i class="bi bi-shield-check"></i>
-                            <span>Moderasi Admin</span>
+                        <a href="{{ route('ulasan-saya') }}" class="d-flex align-items-center gap-1" title="Ulasan Saya">
+                            <i class="bi bi-star"></i>
+                            <span>Ulasan</span>
+                        </a>
+                        <a href="{{ route('cart.index') }}" title="Keranjang">
+                            <i class="bi bi-bag fs-5"></i>
                         </a>
                     @endif
-                    <a href="{{ route('cart.index') }}" title="Keranjang">
-                        <i class="bi bi-bag fs-5"></i>
-                    </a>
+
                     <a href="{{ route('profil.edit') }}" class="d-flex align-items-center gap-1" title="Profil">
                         <i class="bi bi-person-circle fs-5"></i>
                         <span>{{ auth()->user()->name }}</span>
                     </a>
                     <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
                         @csrf
-                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill py-0 px-2">
+                        <button type="submit" class="btn btn-sm btn-link text-danger text-decoration-none p-0 fw-semibold">
                             Keluar
                         </button>
                     </form>
                 @else
-                    <a href="{{ route('admin.moderasi.index') }}" class="d-flex align-items-center gap-1 px-2 py-1 rounded-pill border border-secondary-subtle bg-white">
-                        <i class="bi bi-shield-check"></i>
-                        <span>Moderasi Admin</span>
-                    </a>
                     <a href="{{ route('login') }}" class="d-flex align-items-center gap-1" title="Masuk">
                         <i class="bi bi-person-fill fs-5"></i>
-                        <span>Login</span>
+                        <span>Log in</span>
+                    </a>
+                    <a href="{{ route('register') }}" class="d-flex align-items-center gap-1" title="Daftar">
+                        <span>Daftar</span>
+                    </a>
+                    <a href="{{ route('cart.index') }}" title="Keranjang">
+                        <i class="bi bi-bag fs-5"></i>
                     </a>
                 @endauth
             </div>

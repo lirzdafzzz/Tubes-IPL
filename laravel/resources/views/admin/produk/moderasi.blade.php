@@ -355,11 +355,7 @@
           <tr>
             <td>
               <div class="mp-product-cell">
-                @if (!empty($produk->gambar))
-                  <img src="{{ asset('storage/' . $produk->gambar) }}" alt="{{ $produk->nama_produk ?? $produk->nama }}" class="mp-thumb">
-                @else
-                  <div class="mp-thumb">🧥</div>
-                @endif
+                <img src="{{ $produk->gambar_url }}" alt="{{ $produk->nama_produk ?? $produk->nama }}" class="mp-thumb">
                 <div>
                   <div class="mp-product-title">{{ $produk->nama_produk ?? $produk->nama ?? '-' }}</div>
                   <div class="mp-product-store">🏪 {{ $produk->penjual->nama_toko ?? $produk->nama_toko ?? '-' }}</div>
