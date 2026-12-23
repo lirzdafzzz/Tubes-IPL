@@ -18,6 +18,7 @@ use App\Http\Controllers\PenjualDashboardController;
 use App\Http\Controllers\PenjualProdukController;
 use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\ProdukKatalogController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
@@ -71,6 +72,15 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profil.edit');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profil.update');
+    Route::patch('/profil', [ProfileController::class, 'update']);
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+});
 
 // ===== F6: REVIEW DAN LAPORAN =====
 Route::get('/produk/{id}/ulasan', [ReviewController::class, 'index'])
