@@ -158,6 +158,7 @@
             color: #6b5d52;
             font-size: 14px;
         }
+    </style>
 
     @stack('styles')
 </head>

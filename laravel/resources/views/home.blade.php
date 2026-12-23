@@ -183,95 +183,34 @@
         .product-grid {
             gap: 12px;
         }
+    }
+</style>
+@endpush
 
-        .arrow {
-            position: absolute;
-            top: 45%;
-            right: 15px;
-            color: #2876ae;
-            font-size: 45px;
-        }
+@section('content')
+@if ($isFiltering)
+<section class="search-results" id="search-results">
+    <h1>Hasil untuk: {{ $search !== '' ? $search : ucfirst($kategoriAktif) }}</h1>
 
-        @media (max-width: 768px) {
-            .header {
-                flex-wrap: wrap;
-                gap: 12px;
-            }
-
-            .logo {
-                width: 100%;
-            }
-
-            .category-menu {
-                gap: 15px;
-                flex-wrap: wrap;
-            }
-
-            .category-menu a {
-                font-size: 13px;
-            }
-
-            .category-circles {
-                gap: 15px;
-            }
-
-            .circle {
-                width: 45px;
-                height: 45px;
-            }
-
-            .banner {
-                height: 260px;
-                margin: 0 12px;
-            }
-
-            .banner-content h1 {
-                font-size: 38px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="top-line"></div>
-
-<header class="header">
-    <a href="{{ route('home') }}" class="logo text-decoration-none">
-        CHO<span>&</span>CO
-    </a>
-
-    <form class="search-box" action="{{ route('katalog.index') }}" method="GET">
-        <input type="search" name="search" placeholder="It's Match Day!">
-        <button type="submit">
-            <i class="bi bi-search"></i>
-        </button>
-    </form>
-
-    <div class="header-icons">
-        <a href="{{ route('katalog.index') }}"><i class="bi bi-grid"></i> Katalog</a>
-        <a href="{{ route('penjual.dashboard') }}"><i class="bi bi-shop"></i> Dashboard Penjual</a>
-        <a href="{{ url('/login') }}"><i class="bi bi-person-fill"></i> Log in</a>
-        <a href="#"><i class="bi bi-heart"></i></a>
-        <a href="#"><i class="bi bi-bag"></i></a>
-    </div>
-</header>
-
-<nav class="category-menu">
-    <a href="{{ route('katalog.index', ['kategori' => 'Wanita']) }}">WANITA</a>
-    <a href="{{ route('katalog.index', ['kategori' => 'Pria']) }}">PRIA</a>
-    <a href="{{ route('katalog.index', ['kategori' => 'Sports']) }}">SPORTS</a>
-    <a href="{{ route('katalog.index', ['kategori' => 'Anak']) }}">ANAK</a>
-    <a href="{{ route('katalog.index', ['kategori' => 'Luxury']) }}">LUXURY</a>
-    <a href="{{ route('katalog.index', ['kategori' => 'Beauty']) }}">BEAUTY</a>
-</nav>
-
-<section class="category-circles">
-    <div class="circle"></div>
-    <div class="circle"></div>
-    <div class="circle"></div>
-    <div class="circle"></div>
-    <div class="circle"></div>
+    @if ($hasilPencarian && $hasilPencarian->isNotEmpty())
+        <div class="product-grid">
+            @foreach ($hasilPencarian as $produk)
+                <x-product-card :produk="$produk" />
+            @endforeach
+        </div>
+        {{ $hasilPencarian->links() }}
+    @else
+        <p>Belum ada produk.</p>
+    @endif
+</section>
+@else
+@unless (request()->routeIs('katalog.index'))
+<section class="circle-section">
+    @foreach ($kategoris as $kategori)
+        <div class="category-item">
+            <a href="{{ route('katalog.semua', ['kategori' => $kategori['slug']]) }}" class="circle" aria-label="{{ $kategori['label'] }}"></a>
+        </div>
+    @endforeach
 </section>
 @endunless
 
@@ -287,10 +226,7 @@
             </p>
         </div>
 
-    <div class="banner-content">
-        <h1>NEW<br>& NOW</h1>
-        <p>UPGRADE YOUR<br>SUMMER WARDROBE</p>
-        <a href="{{ route('katalog.index') }}" class="shop-button text-decoration-none d-inline-block">
+        <a href="{{ route('katalog.semua') }}" class="shop-now-btn">
             SHOP NOW &gt;
         </a>
     </div>

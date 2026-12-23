@@ -1,21 +1,32 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\LaporanPenjualanController as AdminLaporanPenjualanController;
+use App\Http\Controllers\Admin\PanelController as AdminPanelController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AdminModerasiProdukController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PaymentMethodController;
+use App\Http\Controllers\Penjual\LaporanController as PenjualLaporanController;
+use App\Http\Controllers\Penjual\ReviewController as PenjualReviewController;
 use App\Http\Controllers\PenjualDashboardController;
 use App\Http\Controllers\PenjualProdukController;
-use App\Http\Controllers\ProdukKatalogController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\PaymentMethodController;
-use App\Http\Controllers\Penjual\ReviewController as PenjualReviewController;
-use App\Http\Controllers\Penjual\LaporanController as PenjualLaporanController;
 use App\Http\Controllers\ProdukController;
+use App\Http\Controllers\ProdukKatalogController;
+use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman utama
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+// Halaman utama & katalog semua (F2)
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/katalog/semua', [HomeController::class, 'allProducts'])->name('katalog.semua');
+Route::get('/produk/{id}', [ProdukController::class, 'show'])
+    ->whereNumber('id')
+    ->name('produk.show');
 
 // Pembeli: Katalog Produk (cari & filter) + Detail Produk + Review
 Route::get('/katalog', [ProdukKatalogController::class, 'index'])->name('katalog.index');
@@ -40,11 +51,11 @@ Route::prefix('penjual')->name('penjual.')->group(function () {
     Route::patch('/notifikasis/{notifikasi}/baca', [PenjualProdukController::class, 'markNotifikasiRead'])->name('notifikasis.read');
 });
 
-// Admin: Antrean Moderasi Produk (Setujui / Tolak dengan alasan wajib + Notifikasi Penjual)
+// Admin: Antrean Moderasi Produk F3 (Setujui / Tolak dengan alasan wajib + Notifikasi Penjual)
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/moderasi-produk', [AdminModerasiProdukController::class, 'index'])->name('moderasi.index');
-    Route::patch('/moderasi-produk/{produk}/approve', [AdminModerasiProdukController::class, 'approve'])->name('moderasi.approve');
-    Route::patch('/moderasi-produk/{produk}/reject', [AdminModerasiProdukController::class, 'reject'])->name('moderasi.reject');
+    Route::get('/moderasi-produk-f3', [AdminModerasiProdukController::class, 'index'])->name('moderasi.index');
+    Route::patch('/moderasi-produk-f3/{produk}/approve', [AdminModerasiProdukController::class, 'approve'])->name('moderasi.approve');
+    Route::patch('/moderasi-produk-f3/{produk}/reject', [AdminModerasiProdukController::class, 'reject'])->name('moderasi.reject');
 });
 
 Route::middleware('guest')->group(function () {
@@ -133,10 +144,6 @@ Route::get('/penjual/laporan/csv', [PenjualLaporanController::class, 'csv'])
 
 Route::get('/pembayaran', [PaymentMethodController::class, 'index'])
     ->name('pembayaran.index');
-
-Route::view('/penjual/dashboard', 'penjual.dashboard')
-    ->middleware(['auth', 'role:penjual'])
-    ->name('penjual.dashboard');
 
 Route::prefix('admin')
     ->name('admin.')
