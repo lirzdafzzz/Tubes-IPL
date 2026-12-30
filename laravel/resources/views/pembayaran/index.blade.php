@@ -134,97 +134,146 @@
 
             <div class="row g-4 g-lg-5">
                 <div class="col-lg-7">
-                    <section class="payment-panel p-3 p-md-4 mb-4" aria-labelledby="payment-method-heading">
-                        <div class="mb-3">
-                            <h2 class="h5 fw-bold mb-1" id="payment-method-heading">Pilih metode pembayaran</h2>
-                            <p class="small text-muted mb-0">Pilih salah satu metode berikut.</p>
-                        </div>
-
-                        <fieldset class="border-0 p-0 m-0">
-                            <legend class="visually-hidden">Metode pembayaran</legend>
-                            <div class="d-grid gap-3">
-                                @forelse ($metodePembayaran as $index => $metode)
-                                    <div class="position-relative">
-                                        <input
-                                            class="payment-method-input"
-                                            type="radio"
-                                            name="metode_pembayaran"
-                                            id="metode-pembayaran-{{ $index }}"
-                                            value="{{ $metode['nama'] }}">
-                                        <label class="payment-method-card" for="metode-pembayaran-{{ $index }}">
-                                            <span class="payment-method-icon" aria-hidden="true">
-                                                <i class="bi bi-wallet2"></i>
-                                            </span>
-                                            <span class="flex-grow-1">
-                                                <span class="d-block fw-semibold">{{ $metode['nama'] }}</span>
-                                                <span class="d-block small text-muted">{{ $metode['deskripsi'] }}</span>
-                                            </span>
-                                            <span class="payment-method-indicator" aria-hidden="true">
-                                                <i class="bi bi-check-lg"></i>
-                                            </span>
-                                        </label>
-                                    </div>
-                                @empty
-                                    <p class="text-muted mb-0">Belum ada metode pembayaran yang tersedia.</p>
-                                @endforelse
+                    <form
+                        action="{{ route('pembayaran.bukti.store', $pesanan) }}"
+                        method="POST"
+                        enctype="multipart/form-data">
+                        @csrf
+                        <section class="payment-panel p-3 p-md-4 mb-4" aria-labelledby="payment-method-heading">
+                            <div class="mb-3">
+                                <h2 class="h5 fw-bold mb-1" id="payment-method-heading">Pilih metode pembayaran</h2>
+                                <p class="small text-muted mb-0">Pilih salah satu metode pembayaran manual berikut.</p>
                             </div>
-                        </fieldset>
-                    </section>
 
-                    <section class="payment-info-panel p-3 p-md-4 mb-4" aria-labelledby="payment-deadline-heading">
-                        <div class="d-flex align-items-start gap-3">
-                            <span class="payment-method-icon flex-shrink-0" aria-hidden="true">
-                                <i class="bi bi-clock-history"></i>
-                            </span>
-                            <div>
-                                <h2 class="h6 fw-bold mb-1" id="payment-deadline-heading">Batas pembayaran 24 jam</h2>
+                            <fieldset class="border-0 p-0 m-0">
+                                <legend class="visually-hidden">Metode pembayaran</legend>
+                                <div class="d-grid gap-3">
+                                    @foreach ($metodePembayaran as $kode => $metode)
+                                        <div class="position-relative">
+                                            <input
+                                                class="payment-method-input"
+                                                type="radio"
+                                                name="metode_pembayaran"
+                                                id="metode-pembayaran-{{ $kode }}"
+                                                value="{{ $kode }}"
+                                                @checked(old('metode_pembayaran', $pembayaran?->metode_pembayaran) === $kode)
+                                                required>
+                                            <label class="payment-method-card" for="metode-pembayaran-{{ $kode }}">
+                                                <span class="payment-method-icon" aria-hidden="true">
+                                                    <i class="bi bi-wallet2"></i>
+                                                </span>
+                                                <span class="flex-grow-1">
+                                                    <span class="d-block fw-semibold">{{ $metode['nama'] }}</span>
+                                                    <span class="d-block small text-muted">{{ $metode['deskripsi'] }}</span>
+                                                    <span class="d-block small fw-semibold mt-2">
+                                                        Identitas tujuan DEMO:
+                                                        <span class="font-monospace">{{ $metode['tujuan_demo'] }}</span>
+                                                    </span>
+                                                    <span class="d-block small text-muted">Kode simulasi, bukan rekening atau akun aktif.</span>
+                                                </span>
+                                                <span class="payment-method-indicator" aria-hidden="true">
+                                                    <i class="bi bi-check-lg"></i>
+                                                </span>
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </fieldset>
+                        </section>
+
+                        <section class="alert alert-warning mb-4" aria-labelledby="payment-simulation-heading">
+                            <h2 class="h6 fw-bold" id="payment-simulation-heading">Pembayaran simulasi/manual</h2>
+                            <p class="small mb-2">
+                                Halaman ini tidak terhubung ke payment gateway. Identitas tujuan DEMO bukan rekening
+                                atau akun aktif. Jangan melakukan transfer atau mengirim uang sungguhan.
+                            </p>
+                            <ol class="small ps-3 mb-2">
+                                <li>Pilih salah satu metode dan gunakan nominal serta nomor pesanan pada ringkasan.</li>
+                                <li>Untuk demonstrasi, siapkan bukti contoh yang diberi tanda jelas “SIMULASI”.</li>
+                                <li>Unggah bukti tersebut; Admin dapat mendemonstrasikan pemeriksaan manual di aplikasi.</li>
+                            </ol>
+                            <p class="small mb-0">
+                                Perubahan status di aplikasi hanya simulasi alur dan bukan konfirmasi transaksi nyata.
+                                Sistem tidak menghubungi bank/e-wallet, memverifikasi transfer otomatis, atau mengirim dana.
+                            </p>
+                        </section>
+
+                        <section class="payment-info-panel p-3 p-md-4 mb-4" aria-labelledby="payment-deadline-heading">
+                            <div class="d-flex align-items-start gap-3">
+                                <span class="payment-method-icon flex-shrink-0" aria-hidden="true">
+                                    <i class="bi bi-clock-history"></i>
+                                </span>
+                                <div>
+                                    <h2 class="h6 fw-bold mb-1" id="payment-deadline-heading">Batas pembayaran 24 jam</h2>
+                                    <p class="small text-muted mb-0">
+                                        Unggah bukti simulasi paling lambat
+                                        <strong>{{ format_tanggal($batasBayar) }} pukul {{ $batasBayar->format('H:i') }}</strong>.
+                                        Batas ini juga divalidasi oleh server.
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="payment-panel p-3 p-md-4" aria-labelledby="payment-proof-heading">
+                            <div class="mb-3">
+                                <h2 class="h5 fw-bold mb-1" id="payment-proof-heading">Bukti pembayaran</h2>
                                 <p class="small text-muted mb-0">
-                                    Pembayaran Transfer Bank dan E-Wallet perlu diselesaikan dalam 24 jam.
-                                    Waktu mulai dan tenggat untuk pesananmu akan ditampilkan setelah data checkout terhubung.
-                                    Ketentuan COD mengikuti proses serah terima barang.
+                                    Unggah bukti transfer dalam format JPG, PNG, atau PDF, maksimal 2 MB.
                                 </p>
                             </div>
-                        </div>
-                    </section>
 
-                    <section class="payment-panel p-3 p-md-4" aria-labelledby="payment-proof-heading">
-                        <div class="mb-3">
-                            <h2 class="h5 fw-bold mb-1" id="payment-proof-heading">Bukti pembayaran</h2>
-                            <p class="small text-muted mb-0">
-                                Area unggah akan tersedia setelah proses pembayaran terhubung.
-                            </p>
-                        </div>
+                            @if ($pembayaran?->status_pembayaran === 'menunggu_verifikasi')
+                                <div class="alert alert-info" role="status">
+                                    Bukti pembayaran sudah dikirim dan sedang menunggu verifikasi Admin.
+                                </div>
+                            @endif
 
-                        <div class="payment-placeholder p-4 text-center">
-                            <i class="bi bi-cloud-arrow-up payment-accent fs-2" aria-hidden="true"></i>
-                            <p class="fw-semibold mt-2 mb-1">Unggah bukti pembayaran</p>
-                            <p class="small text-muted mb-3">
-                                Pilihan file belum tersedia pada tahap tampilan ini.
-                            </p>
-                            <button class="btn btn-outline-secondary" type="button" disabled>
-                                Pilih file
-                            </button>
-                        </div>
-                    </section>
+                            <label for="bukti_bayar" class="form-label fw-semibold">Pilih file bukti</label>
+                            <input
+                                class="form-control"
+                                type="file"
+                                id="bukti_bayar"
+                                name="bukti_bayar"
+                                accept=".jpg,.jpeg,.png,.pdf"
+                                required>
+                            <div class="form-text mb-3">JPG, PNG, atau PDF; ukuran maksimal 2 MB.</div>
+                            <button class="btn btn-cho" type="submit">Kirim bukti pembayaran</button>
+                        </section>
+                    </form>
                 </div>
 
                 <aside class="col-lg-5" aria-labelledby="order-summary-heading">
                     <section class="payment-panel p-3 p-md-4">
                         <h2 class="h5 fw-bold mb-3" id="order-summary-heading">Ringkasan pesanan</h2>
 
-                        <div class="payment-placeholder p-3 mb-4">
-                            <p class="small fw-semibold mb-1">Detail pesanan belum tersedia</p>
-                            <p class="small text-muted mb-0">
-                                Ringkasan akan ditampilkan setelah halaman terhubung dengan data checkout.
-                            </p>
+                        <dl class="row small mb-3">
+                            <dt class="col-5">Nomor pesanan</dt>
+                            <dd class="col-7">#{{ $pesanan->id }}</dd>
+                            <dt class="col-5">Tanggal</dt>
+                            <dd class="col-7">{{ format_tanggal($pesanan->tanggal_pesan) }}</dd>
+                            <dt class="col-5">Status</dt>
+                            <dd class="col-7">{{ str_replace('_', ' ', $pesanan->status_pesanan) }}</dd>
+                        </dl>
+
+                        <div class="border-top border-bottom py-3 mb-3">
+                            @forelse ($pesanan->detailPesanans as $detail)
+                                <div class="d-flex justify-content-between gap-3 small mb-2">
+                                    <span>
+                                        {{ $detail->produk?->nama_produk ?? 'Produk' }}
+                                        &times; {{ $detail->jumlah }}
+                                    </span>
+                                    <span class="text-nowrap">
+                                        {{ format_rupiah($detail->harga_satuan * $detail->jumlah) }}
+                                    </span>
+                                </div>
+                            @empty
+                                <p class="small text-muted mb-0">Detail produk tidak tersedia.</p>
+                            @endforelse
                         </div>
 
                         <div class="d-flex justify-content-between align-items-start gap-3 border-top pt-3">
-                            <span class="fw-semibold">Total pembayaran</span>
-                            <span class="text-end">
-                                <span class="d-block fw-bold">Belum tersedia</span>
-                                <span class="d-block small text-muted">Menunggu data pesanan</span>
-                            </span>
+                            <span class="fw-semibold">Nominal pembayaran (simulasi)</span>
+                            <strong class="text-end">{{ format_rupiah($pesanan->total_harga) }}</strong>
                         </div>
                     </section>
                 </aside>

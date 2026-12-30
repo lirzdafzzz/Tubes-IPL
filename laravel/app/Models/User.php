@@ -21,6 +21,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'status',
+        'foto',
     ];
 
     /**
@@ -41,4 +44,56 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    /**
+     * Relasi ke profil admin (F2).
+     */
+    public function admin()
+    {
+        return $this->hasOne(Admin::class, 'user_id');
+    }
+
+    /**
+     * Relasi ke profil pembeli.
+     */
+    public function pembeli()
+    {
+        return $this->hasOne(Pembeli::class, 'id_user');
+    }
+
+    /**
+     * Relasi ke profil penjual.
+     */
+    public function penjual()
+    {
+        return $this->hasOne(Penjual::class, 'id_user');
+    }
+
+    /**
+     * Relasi ke notifikasi user.
+     */
+    public function notifikasis()
+    {
+        return $this->hasMany(Notifikasi::class, 'id_user');
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isPenjual(): bool
+    {
+        return $this->role === 'penjual';
+    }
+
+    public function isPembeli(): bool
+    {
+        return $this->role === 'pembeli';
+    }
+
+    public function isAktif(): bool
+    {
+        return $this->status === 'aktif';
+    }
 }

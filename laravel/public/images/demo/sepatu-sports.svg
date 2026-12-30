@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" width="600" height="720">
+  <defs><linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f1f7ed"/><stop offset="100%" stop-color="#dcebd1"/></linearGradient></defs>
+  <rect width="600" height="720" fill="url(#bg3)"/>
+  <path d="M135 415 Q175 335 255 315 L310 360 Q385 360 455 385 Q485 405 475 450 L135 450 Z" fill="#78a44a"/>
+  <rect x="130" y="445" width="350" height="32" rx="14" fill="#ffffff"/>
+  <path d="M235 330 L270 365 M265 320 L300 355" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <text x="300" y="635" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#416122">RUNNING SNEAKERS</text>
+</svg>

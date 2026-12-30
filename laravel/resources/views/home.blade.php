@@ -4,271 +4,296 @@
 
 @push('styles')
 <style>
-    body {
-        background: #f8f5f4;
-    }
-
-    .top-line {
-        height: 8px;
-        background: #b76e79;
-    }
-
-    .category-menu {
+    .circle-section {
         display: flex;
-        justify-content: center;
-        gap: clamp(0.75rem, 2.4vw, 1.875rem);
-        padding: 1rem 1.25rem;
-        border-bottom: 1px solid #eee;
         flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        padding: 12px 0;
     }
 
-    .category-menu a {
-        color: #b76e79;
+    .category-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+        flex: 0 0 90px;
         text-decoration: none;
-        font-size: 0.95rem;
-        font-weight: 600;
     }
 
-    .category-menu a:hover {
-        color: #94505a;
-    }
-
-    .category-circles {
+    .category-link {
         display: flex;
-        justify-content: center;
-        gap: clamp(1rem, 3vw, 4rem);
-        padding: 1.25rem 0 1.75rem;
-        flex-wrap: wrap;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        color: #46677a;
+        font-size: 11px;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
     }
 
     .circle {
-        width: 64px;
-        height: 64px;
-        border-radius: 50%;
-        background: #f8e9eb;
-        border: 1px solid #e8dadd;
-    }
-
-    .banner {
-        max-width: 1120px;
-        height: clamp(280px, 34vw, 390px);
-        margin: 0 auto 2.5rem;
-        position: relative;
-        overflow: hidden;
-        border-radius: 0.75rem;
-        background: #f8f5f4;
-    }
-
-    .banner img {
-        position: absolute;
-        inset: 0;
         display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center 45%;
-        z-index: 0;
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
+        background-color: var(--category-color);
+        border-radius: 50%;
+        transition: transform 0.2s ease;
     }
 
-    .banner::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(90deg, rgba(34, 34, 34, 0.58), rgba(34, 34, 34, 0.2));
-        z-index: 1;
+    .category-link:hover .circle,
+    .category-link:focus-visible .circle {
+        transform: scale(1.1);
+    }
+
+    .category-count {
+        color: #6c757d;
+        font-size: 10px;
+    }
+
+    .banner-section {
+        width: 90%;
+        max-width: 1250px;
+        margin: 0 auto 30px;
+        overflow: hidden;
+        position: relative;
+        background-color: #eee;
     }
 
     .banner-content {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        text-align: center;
-        color: #fff;
-        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
-        width: 90%;
-        z-index: 2;
+        width: 100%;
+        position: relative;
     }
 
-    .banner-content h1 {
-        font-size: clamp(2.5rem, 5vw, 4.0625rem);
-        line-height: 0.95;
+    .banner-content img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .banner-text {
+        position: absolute;
+        top: 8%;
+        right: 5%;
+        width: 38%;
+        text-align: center;
+        z-index: 5;
+        pointer-events: none;
+    }
+
+    .banner-text h1 {
+        color: #ffdf35;
+        font-size: clamp(22px, 4.5vw, 68px);
         font-weight: 900;
         font-style: italic;
-        margin-bottom: 0.75rem;
+        line-height: 1;
+        text-shadow: 2px 3px 4px rgba(0, 0, 0, 0.2);
+        margin-bottom: 12px;
     }
 
-    .banner-content p {
-        color: #fff;
-        font-size: clamp(0.8rem, 1.5vw, 1.125rem);
-        letter-spacing: 0.12em;
-        margin-bottom: 1.25rem;
+    .banner-text p {
+        color: white;
+        font-size: clamp(10px, 1.7vw, 22px);
+        letter-spacing: 2px;
+        text-align: center;
+        margin-bottom: 0;
+        text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.4);
     }
 
-    .shop-button {
-        display: inline-block;
-        background: #b76e79;
-        color: #fff;
-        border: none;
-        border-radius: 30px;
-        padding: 0.7rem 1.6rem;
+    .shop-now-btn {
+        position: absolute;
+        right: 4%;
+        bottom: 7%;
+        z-index: 6;
+        border: 0;
+        background: white;
+        color: #292929;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-family: inherit;
+        font-size: 10px;
         font-weight: bold;
+        transition: 0.3s;
+        white-space: nowrap;
+        cursor: pointer;
         text-decoration: none;
-        transition: background-color 0.2s ease;
     }
 
-    .shop-button:hover,
-    .shop-button:focus-visible {
-        background: #94505a;
+    .shop-now-btn:hover {
+        background: #df8414;
+        color: white;
+        transform: scale(1.05);
     }
 
-    .product-section {
-        max-width: 1120px;
-        margin: 0 auto 2.5rem;
-        padding: 0 12px;
+    .product-sections {
+        display: grid;
+        gap: 24px;
+        margin-top: 40px;
     }
 
-    .product-section-title {
-        color: #3d3737;
-        font-size: clamp(1.5rem, 3vw, 2rem);
+    .product-section h2 {
+        margin-bottom: 16px;
+        color: #75a747;
+        font-size: 21px;
         font-weight: 700;
-        margin-bottom: 1rem;
+    }
+
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
     }
 
     .product-empty-state {
+        grid-column: 1 / -1;
         padding: 1.75rem 1rem;
-        border: 1px dashed #d9c6c8;
+        border: 1px dashed var(--cho-border, #d9c6c8);
         border-radius: 0.75rem;
         background: #fff;
         text-align: center;
     }
 
-    @media (max-width: 768px) {
-        main {
-            min-height: 0;
+    @media (max-width: 900px) {
+        .product-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 600px) {
+        .circle-section {
+            gap: 8px;
         }
 
-        .category-menu {
-            gap: 0.65rem 1rem;
-            padding: 0.9rem 1rem;
+        .category-item {
+            flex-basis: 72px;
         }
 
-        .category-menu a {
-            font-size: 0.8rem;
-        }
-
-        .category-circles {
-            gap: 0.9rem;
-            padding: 1rem 0 1.5rem;
+        .category-link {
+            font-size: 10px;
         }
 
         .circle {
-            width: 46px;
-            height: 46px;
+            width: 28px;
+            height: 28px;
         }
 
-        .banner {
-            height: clamp(240px, 55vw, 300px);
-            margin: 0 12px 1rem;
-            border-radius: 0.6rem;
+        .banner-section {
+            width: 96%;
         }
 
-        .banner-content h1 {
-            font-size: clamp(2rem, 7vw, 2.375rem);
+        .banner-text {
+            top: 5%;
+            right: 4%;
+            width: 45%;
         }
 
-        .banner-content p {
-            font-size: 0.8rem;
-            letter-spacing: 0.08em;
+        .banner-text h1 {
+            margin-bottom: 5px;
         }
 
-        .shop-button {
-            padding: 0.65rem 1.25rem;
-            font-size: 0.85rem;
+        .banner-text p {
+            letter-spacing: 1px;
+        }
+
+        .shop-now-btn {
+            padding: 5px 10px;
+            font-size: 9px;
+        }
+
+        .product-grid {
+            gap: 12px;
         }
     }
 </style>
 @endpush
 
 @section('content')
+@if ($isFiltering)
+<section class="search-results" id="search-results">
+    <h1>Hasil untuk: {{ $search !== '' ? $search : ucfirst($kategoriAktif) }}</h1>
 
-<div class="top-line"></div>
-
-<nav class="category-menu">
-    <a href="{{ url('/?kategori=Wanita') }}">WANITA</a>
-    <a href="{{ url('/?kategori=Pria') }}">PRIA</a>
-    <a href="{{ url('/?kategori=Sports') }}">SPORTS</a>
-    <a href="{{ url('/?kategori=Anak') }}">ANAK</a>
-    <a href="{{ url('/?kategori=Luxury') }}">LUXURY</a>
-    <a href="{{ url('/?kategori=Beauty') }}">BEAUTY</a>
-</nav>
-
-<section class="category-circles">
-    <div class="circle"></div>
-    <div class="circle"></div>
-    <div class="circle"></div>
-    <div class="circle"></div>
-    <div class="circle"></div>
+    @if ($hasilPencarian && $hasilPencarian->isNotEmpty())
+        <div class="product-grid">
+            @foreach ($hasilPencarian as $produk)
+                <x-product-card :produk="$produk" />
+            @endforeach
+        </div>
+        {{ $hasilPencarian->links() }}
+    @else
+        <div class="product-empty-state" role="status">
+            <p class="fw-semibold mb-1">Belum ada produk.</p>
+            <p class="text-muted mb-0">Coba ubah kata kunci pencarian atau pilih kategori lain.</p>
+        </div>
+    @endif
 </section>
+@else
+@unless (request()->routeIs('katalog.index'))
+<nav class="circle-section" aria-label="Kategori produk">
+    @foreach ($kategoris as $kategori)
+        <div class="category-item">
+            <a href="{{ route('katalog.semua', ['kategori' => $kategori['slug']]) }}"
+                class="category-link"
+                aria-label="Kategori {{ $kategori['label'] }}">
+                <span class="circle" style="--category-color: {{ $kategori['color'] }}" aria-hidden="true"></span>
+                <span>{{ $kategori['label'] }}</span>
+                <span class="category-count">{{ $kategori['total'] }} produk</span>
+            </a>
+        </div>
+    @endforeach
+</nav>
+@endunless
 
-<section class="banner">
-
-    <img
-        src="https://cdn.shopify.com/s/files/1/1370/5159/files/AUS-Desktop-Homepage_01_1500x.progressive.jpg?v=1629700238"
-        alt="Summer Fashion Collection"
-    >
-
+<section class="banner-section">
     <div class="banner-content">
-        <h1>NEW<br>& NOW</h1>
+        <img src="{{ asset('images/cho-co-banner.webp') }}" alt="Banner koleksi fesyen">
 
-        <p>
-            UPGRADE YOUR<br>
-            SUMMER WARDROBE
-        </p>
+        <div class="banner-text">
+            <h1>NEW<br>&amp; NOW</h1>
+            <p>
+                UPGRADE YOUR<br>
+                SUMMER WARDROBE
+            </p>
+        </div>
 
-        <a class="shop-button" href="#produk-terbaru">
+        <a href="{{ route('katalog.semua') }}" class="shop-now-btn">
             SHOP NOW &gt;
         </a>
     </div>
-
 </section>
 
-<section class="product-section" id="produk-terbaru">
-    <h2 class="product-section-title">Produk Terbaru</h2>
-
-    <div class="row g-3 g-md-4">
-        @forelse ($produkTerbaru as $product)
-            <div class="col-6 col-md-4 col-lg-3">
-                <x-product-card :product="$product" />
-            </div>
-        @empty
-            <div class="col-12">
-                <div class="product-empty-state" role="status">
-                    <p class="fw-semibold mb-1">Produk terbaru belum tersedia.</p>
-                    <p class="text-muted mb-0">Produk yang sudah disetujui Admin akan ditampilkan di sini.</p>
-                </div>
-            </div>
-        @endforelse
-    </div>
-</section>
-
-<section class="product-section" id="produk-terlaris">
-    <h2 class="product-section-title">Produk Terlaris</h2>
-
-    <div class="row g-3 g-md-4">
-        @forelse ($produkTerlaris as $product)
-            <div class="col-6 col-md-4 col-lg-3">
-                <x-product-card :product="$product" />
-            </div>
-        @empty
-            <div class="col-12">
+<div class="product-sections">
+    <section class="product-section" id="produk-terlaris">
+        <h2>Produk Terlaris</h2>
+        <div class="product-grid">
+            @forelse ($produkTerlaris as $produk)
+                <x-product-card :produk="$produk" badge="Terlaris" />
+            @empty
                 <div class="product-empty-state" role="status">
                     <p class="fw-semibold mb-1">Produk terlaris belum tersedia.</p>
                     <p class="text-muted mb-0">Daftar ini menunggu data transaksi berhasil.</p>
                 </div>
-            </div>
-        @endforelse
-    </div>
-</section>
+            @endforelse
+        </div>
+    </section>
 
+    @unless (request()->routeIs('katalog.index'))
+    <section class="product-section" id="produk-terbaru">
+        <h2>Produk Terbaru</h2>
+        <div class="product-grid">
+            @forelse ($produkTerbaru as $produk)
+                <x-product-card :produk="$produk" badge="Terbaru" />
+            @empty
+                <div class="product-empty-state" role="status">
+                    <p class="fw-semibold mb-1">Produk terbaru belum tersedia.</p>
+                    <p class="text-muted mb-0">Produk yang sudah disetujui Admin akan ditampilkan di sini.</p>
+                </div>
+            @endforelse
+        </div>
+    </section>
+    @endunless
+</div>
+@endif
 @endsection

@@ -48,9 +48,10 @@ class ProductCardTest extends TestCase
         $html = $this->renderProductCard($this->makeProduct([
             'gambar' => '',
         ]));
+        $expectedFallbackUrl = e(asset('images/demo/placeholder-product.svg'));
 
         $this->assertStringContainsString(
-            'src="https://placehold.co/400x500?text=CHO+%26+CO"',
+            'src="' . $expectedFallbackUrl . '"',
             $html
         );
     }
@@ -61,13 +62,11 @@ class ProductCardTest extends TestCase
             'gambar' => 'produk/blus-cempaka.jpg',
         ]));
         $expectedImageUrl = e(asset('storage/produk/blus-cempaka.jpg'));
+        $expectedFallbackUrl = e(asset('images/demo/placeholder-product.svg'));
 
         $this->assertStringContainsString('src="' . $expectedImageUrl . '"', $html);
         $this->assertStringContainsString('this.onerror=null;', $html);
-        $this->assertStringContainsString(
-            'https://placehold.co/400x500?text=CHO+%26+CO',
-            $html
-        );
+        $this->assertStringContainsString($expectedFallbackUrl, $html);
     }
 
     public function test_out_of_stock_badge_is_shown_when_stock_is_zero(): void
@@ -113,16 +112,19 @@ class ProductCardTest extends TestCase
     private function makeProduct(array $attributes = []): object
     {
         return (object) array_merge([
+            'id_produk' => 1,
             'gambar' => 'produk/blus-cempaka.jpg',
             'nama_produk' => 'Blus Cempaka',
             'kategori' => 'Wanita',
+            'ukuran' => 'M',
             'harga' => 12500,
             'stok' => 5,
+            'penjual' => (object) ['nama_toko' => 'Toko Resmi'],
         ], $attributes);
     }
 
-    private function renderProductCard(object $product): string
+    private function renderProductCard(object $produk): string
     {
-        return view('components.product-card', compact('product'))->render();
+        return view('components.product-card', compact('produk'))->render();
     }
 }
