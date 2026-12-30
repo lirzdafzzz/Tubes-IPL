@@ -38,16 +38,81 @@
 
 @push('scripts')
 <script>
+    let activeConfirmation = null;
+    let pendingConfirmation = null;
+    let isHiding = false;
+    let boundConfirmationModal = null;
+
+    function bindConfirmationModalEvents(modalElement) {
+        if (boundConfirmationModal === modalElement || typeof modalElement.addEventListener !== 'function') {
+            return;
+        }
+
+        boundConfirmationModal = modalElement;
+
+        modalElement.addEventListener('hide.bs.modal', function () {
+            isHiding = true;
+        });
+
+        modalElement.addEventListener('hidden.bs.modal', function () {
+            const currentButton = document.getElementById('confirmActionButton');
+            const closingConfirmation = activeConfirmation;
+
+            isHiding = false;
+
+            if (closingConfirmation) {
+                closingConfirmation.handled = true;
+                activeConfirmation = null;
+            }
+
+            if (currentButton) {
+                currentButton.onclick = null;
+                currentButton.disabled = false;
+            }
+
+            if (pendingConfirmation) {
+                const nextConfirmation = pendingConfirmation;
+                pendingConfirmation = null;
+                showConfirmation(nextConfirmation.message, nextConfirmation.callback);
+            }
+        });
+    }
+
     function showConfirmation(message, callback) {
         const modalElement = document.getElementById('confirmationModal');
         const messageElement = document.getElementById('confirmationMessage');
         const confirmButton = document.getElementById('confirmActionButton');
 
+        bindConfirmationModalEvents(modalElement);
+
+        if (isHiding) {
+            pendingConfirmation = { message, callback };
+            return;
+        }
+
         messageElement.textContent = message;
 
         const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+        const state = {
+            handled: false,
+        };
+
+        activeConfirmation = state;
+        confirmButton.disabled = false;
 
         confirmButton.onclick = function () {
+            if (state.handled || activeConfirmation !== state) {
+                return;
+            }
+
+            state.handled = true;
+            confirmButton.disabled = true;
+            confirmButton.onclick = null;
+
+            if (typeof modalElement.addEventListener === 'function') {
+                isHiding = true;
+            }
+
             modal.hide();
 
             if (typeof callback === 'function') {
