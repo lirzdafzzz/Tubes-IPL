@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Notifikasi extends Model
 {
     use HasFactory;
+
+    protected $table = 'notifikasis';
 
     protected $fillable = [
         'id_user',
@@ -18,12 +21,13 @@ class Notifikasi extends Model
     ];
 
     protected $casts = [
+        'id_user' => 'integer',
         'status_baca' => 'boolean',
         'tanggal_kirim' => 'datetime',
     ];
 
-    public function user()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'id_user');
+        return $this->belongsTo(User::class, 'id_user', 'id');
     }
 }

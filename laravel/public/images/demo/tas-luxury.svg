@@ -1,16 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-labelledby="title">
-  <title id="title">Placeholder Tas Luxury</title>
-  <defs>
-    <linearGradient id="bg" x2="1" y2="1">
-      <stop stop-color="#f2dfbd"/>
-      <stop offset="1" stop-color="#cba879"/>
-    </linearGradient>
-  </defs>
-  <rect width="800" height="800" rx="40" fill="url(#bg)"/>
-  <circle cx="400" cy="320" r="205" fill="#fff" fill-opacity=".4"/>
-  <path d="M270 305h260l25 245H245z" fill="#815b3f"/>
-  <path d="M330 305v-55a70 70 0 0 1 140 0v55" fill="none" stroke="#815b3f" stroke-width="24"/>
-  <path d="M300 355h200M400 385v90" stroke="#d7b66f" stroke-width="12"/>
-  <circle cx="400" cy="490" r="17" fill="#d7b66f"/>
-  <text x="400" y="680" text-anchor="middle" fill="#513d2d" font-family="Arial,sans-serif" font-size="38" font-weight="700">TAS LUXURY</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" width="600" height="720">
+  <defs><linearGradient id="bg5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f7f2ec"/><stop offset="100%" stop-color="#e8dccf"/></linearGradient></defs>
+  <rect width="600" height="720" fill="url(#bg5)"/>
+  <path d="M235 270 C235 195 365 195 365 270" fill="none" stroke="#8b5a2b" stroke-width="14"/>
+  <rect x="175" y="270" width="250" height="215" rx="22" fill="#8b5a2b"/>
+  <rect x="175" y="270" width="250" height="80" rx="18" fill="#a86f38"/>
+  <rect x="282" y="330" width="36" height="36" rx="6" fill="#ffdb00"/>
+  <text x="300" y="635" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="#5c3918">LUXURY TOTE BAG</text>
 </svg>
