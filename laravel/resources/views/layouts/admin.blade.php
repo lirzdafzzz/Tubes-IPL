@@ -420,20 +420,13 @@
                         </a>
                     </li>
                     <li>
-                        <span class="sidebar-link is-disabled">
+                        <a href="{{ route('admin.pesanan.index') }}" class="{{ request()->routeIs('admin.pesanan.*') ? 'active' : '' }}">
                             <span class="link-content"><i class="bi bi-receipt"></i>Pesanan</span>
-                            <span class="badge-pending">Pending</span>
-                        </span>
+                        </a>
                     </li>
                     <li>
                         <span class="sidebar-link is-disabled">
                             <span class="link-content"><i class="bi bi-credit-card"></i>Pembayaran</span>
-                            <span class="badge-pending">Pending</span>
-                        </span>
-                    </li>
-                    <li>
-                        <span class="sidebar-link is-disabled">
-                            <span class="link-content"><i class="bi bi-star"></i>Reviews</span>
                             <span class="badge-pending">Pending</span>
                         </span>
                     </li>
