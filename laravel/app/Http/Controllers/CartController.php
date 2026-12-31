@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Requests\AddCartItemRequest;
+use App\Http\Requests\UpdateCartItemRequest;
 use App\Models\Pembeli;
-use App\Models\Produk;
-use App\Models\Keranjang;
 use App\Models\ItemKeranjang;
+use App\Models\Keranjang;
+use App\Models\Produk;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class CartController extends Controller
 {
@@ -55,83 +58,126 @@ public function tambah(Request $request, $id_produk)
         ->where('status', Produk::STATUS_DISETUJUI)
         ->firstOrFail();
 
-    $keranjang = $this->getKeranjang();
+        $keranjang = $this->getKeranjang();
+        $jumlah = $request->integer('jumlah');
 
-    $jumlah = (int) $request->jumlah;
+        DB::transaction(function () use ($keranjang, $produk, $jumlah) {
+            $keranjang = Keranjang::whereKey($keranjang->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-    $item = ItemKeranjang::where('id_keranjang', $keranjang->id)
-        ->where('id_produk', $produk->id_produk)
-        ->first();
+            $produk = Produk::whereKey($produk->id_produk)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-    $jumlahBaru = $jumlah + ($item ? $item->jumlah : 0);
+            if ($produk->status !== 'disetujui') {
+                abort(404);
+            }
 
-    if ($jumlahBaru > $produk->stok) {
-        return back()->with('error', 'Stok produk tidak mencukupi.');
+            $item = ItemKeranjang::where('id_keranjang', $keranjang->id)
+                ->where('id_produk', $produk->id_produk)
+                ->lockForUpdate()
+                ->first();
+
+            $hasOtherSeller = $keranjang->itemKeranjangs()
+                ->whereHas('produk', function ($query) use ($produk) {
+                    $query->where('id_penjual', '!=', $produk->id_penjual);
+                })
+                ->exists();
+
+            if ($hasOtherSeller) {
+                throw ValidationException::withMessages([
+                    'id_produk' => 'Keranjang hanya dapat berisi produk dari satu penjual.',
+                ]);
+            }
+
+            $jumlahBaru = $jumlah + ($item ? $item->jumlah : 0);
+
+            if ($jumlahBaru > $produk->stok) {
+                throw ValidationException::withMessages([
+                    'jumlah' => 'Stok produk tidak mencukupi.',
+                ]);
+            }
+
+            if ($item) {
+                $item->update([
+                    'jumlah' => $jumlahBaru,
+                    'subtotal' => number_format((float) $produk->harga * $jumlahBaru, 2, '.', ''),
+                ]);
+            } else {
+                ItemKeranjang::create([
+                    'id_keranjang' => $keranjang->id,
+                    'id_produk' => $produk->id_produk,
+                    'jumlah' => $jumlah,
+                    'subtotal' => number_format((float) $produk->harga * $jumlah, 2, '.', ''),
+                ]);
+            }
+        });
+
+        return back()->with('success', 'Produk berhasil ditambahkan ke keranjang.');
+
+        $subtotal = $produk->harga * $jumlahBaru;
+
+            if ($item) {
+            $item->update([
+                'jumlah' => $jumlahBaru,
+                'subtotal' => $subtotal,
+                ]);
+            } else {
+                ItemKeranjang::create([
+                    'id_keranjang' => $keranjang->id,
+                    'id_produk' => $produk->id_produk,
+                    'jumlah' => $jumlah,
+                    'subtotal' => $produk->harga * $jumlah,
+ ]);
+}
+
     }
 
-    $subtotal = $produk->harga * $jumlahBaru;
+    /**
+     * Mengubah jumlah produk di keranjang.
+     */
+    public function update(UpdateCartItemRequest $request, $id)
+    {
+        $keranjang = $this->getKeranjang();
 
-    if ($item) {
+        $item = ItemKeranjang::where('id', $id)
+            ->where('id_keranjang', $keranjang->id)
+            ->firstOrFail();
+
+        $produk = $item->produk;
+        $jumlah = $request->integer('jumlah');
+
+        if ($jumlah > $produk->stok) {
+            return back()->with('error', 'Stok produk tidak mencukupi.');
+        }
+
         $item->update([
-            'jumlah' => $jumlahBaru,
-            'subtotal' => $subtotal,
-        ]);
-    } else {
-        ItemKeranjang::create([
-            'id_keranjang' => $keranjang->id,
-            'id_produk' => $produk->id_produk,
             'jumlah' => $jumlah,
-            'subtotal' => $produk->harga * $jumlah,
+            'subtotal' => number_format((float) $produk->harga * $jumlah, 2, '.', ''),
         ]);
+
+        return back()->with('success', 'Jumlah produk berhasil diperbarui.');
+
+        $item->update([
+    'jumlah' => $jumlah,
+    'subtotal' => $produk->harga * $jumlah,
+]);
     }
 
-    return back()->with('success', 'Produk berhasil ditambahkan ke keranjang.');
-}
+    /**
+     * Menghapus produk dari keranjang.
+     */
+    public function hapus($id)
+    {
+        $keranjang = $this->getKeranjang();
 
-/**
- * Mengubah jumlah produk di keranjang.
- */
-public function update(Request $request, $id)
-{
-    $request->validate([
-        'jumlah' => 'required|integer|min:1',
-    ]);
+        $item = ItemKeranjang::where('id', $id)
+            ->where('id_keranjang', $keranjang->id)
+            ->firstOrFail();
 
-    $keranjang = $this->getKeranjang();
+        $item->delete();
 
-    $item = ItemKeranjang::where('id', $id)
-        ->where('id_keranjang', $keranjang->id)
-        ->firstOrFail();
-
-    $produk = $item->produk;
-
-    $jumlah = (int) $request->jumlah;
-
-    if ($jumlah > $produk->stok) {
-        return back()->with('error', 'Stok produk tidak mencukupi.');
+        return back()->with('success', 'Produk berhasil dihapus dari keranjang.');
     }
-
-    $item->update([
-        'jumlah' => $jumlah,
-        'subtotal' => $produk->harga * $jumlah,
-    ]);
-
-    return back()->with('success', 'Jumlah produk berhasil diperbarui.');
-}
-
-/**
- * Menghapus produk dari keranjang.
- */
-public function hapus($id)
-{
-    $keranjang = $this->getKeranjang();
-
-    $item = ItemKeranjang::where('id', $id)
-        ->where('id_keranjang', $keranjang->id)
-        ->firstOrFail();
-
-    $item->delete();
-
-    return back()->with('success', 'Produk berhasil dihapus dari keranjang.');
-}
 }

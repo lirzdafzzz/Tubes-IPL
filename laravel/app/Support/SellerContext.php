@@ -55,6 +55,8 @@ class SellerContext
             [
                 'name' => 'CHO & CO Official Studio',
                 'password' => Hash::make('password'),
+                'role' => 'penjual',
+                'status' => 'aktif',
             ]
         );
 

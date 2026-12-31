@@ -21,7 +21,11 @@ class ProdukDanDashboardPenjualTest extends TestCase
 
     private function createSeller(string $namaToko = 'Toko Test'): Penjual
     {
-        $user = User::factory()->create(['name' => $namaToko]);
+        $user = User::factory()->create([
+            'name' => $namaToko,
+            'role' => 'penjual',
+            'status' => 'aktif',
+        ]);
 
         return Penjual::create([
             'id_user' => $user->id,
@@ -33,7 +37,11 @@ class ProdukDanDashboardPenjualTest extends TestCase
 
     private function createBuyer(string $nama = 'Pembeli Test'): Pembeli
     {
-        $user = User::factory()->create(['name' => $nama]);
+        $user = User::factory()->create([
+            'name' => $nama,
+            'role' => 'pembeli',
+            'status' => 'aktif',
+        ]);
 
         return Pembeli::create([
             'id_user' => $user->id,

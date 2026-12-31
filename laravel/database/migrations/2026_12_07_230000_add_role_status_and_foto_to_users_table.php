@@ -28,15 +28,27 @@ return new class extends Migration
         }
 
         if (Schema::hasTable('penjuals')) {
-            DB::table('users')
-                ->whereIn('id', DB::table('penjuals')->select('id_user'))
-                ->update(['role' => 'penjual']);
+            $penjualUserCol = Schema::hasColumn('penjuals', 'id_user')
+                ? 'id_user'
+                : (Schema::hasColumn('penjuals', 'user_id') ? 'user_id' : null);
+
+            if ($penjualUserCol) {
+                DB::table('users')
+                    ->whereIn('id', DB::table('penjuals')->select($penjualUserCol))
+                    ->update(['role' => 'penjual']);
+            }
         }
 
         if (Schema::hasTable('admins')) {
-            DB::table('users')
-                ->whereIn('id', DB::table('admins')->select('id_user'))
-                ->update(['role' => 'admin']);
+            $adminUserCol = Schema::hasColumn('admins', 'id_user')
+                ? 'id_user'
+                : (Schema::hasColumn('admins', 'user_id') ? 'user_id' : null);
+
+            if ($adminUserCol) {
+                DB::table('users')
+                    ->whereIn('id', DB::table('admins')->select($adminUserCol))
+                    ->update(['role' => 'admin']);
+            }
         }
     }
 

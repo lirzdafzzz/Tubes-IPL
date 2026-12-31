@@ -45,6 +45,10 @@
                 <dd class="col-sm-9">{{ $produk->stok }}</dd>
             </dl>
         </div>
+        
     </div>
+    <a href="{{ url('/produk/' . $produk->id_produk . '/ulasan') }}" class="btn btn-cho mt-3">
+    <i class="bi bi-star-fill me-1"></i> Lihat &amp; Beri Ulasan
+</a>
 </main>
 @endsection

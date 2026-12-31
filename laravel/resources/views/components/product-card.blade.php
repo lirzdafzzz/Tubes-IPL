@@ -5,7 +5,7 @@
 
 @php
     $hargaFormat = format_rupiah($produk->harga);
-    $gambarUrl = $produk->gambar ? asset('storage/' . $produk->gambar) : null;
+    $gambarUrl = $produk->gambar_url;
     $namaToko = $produk->penjual->nama_toko ?? 'Toko Resmi';
 @endphp
 
