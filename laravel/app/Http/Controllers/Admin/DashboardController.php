@@ -35,6 +35,9 @@ class DashboardController extends Controller
             ->sum('total_harga');
 
         $pembayaranMenunggu = Pembayaran::whereIn('status_pembayaran', ['menunggu_verifikasi', 'pending'])->count();
+        $totalPengguna = $totalUsers;
+        $pembayaranPerluVerifikasi = $pembayaranMenunggu;
+        $totalPesanan = Pesanan::count();
 
         // Grafik penjualan 6 bulan terakhir (agregasi aman untuk MySQL & SQLite)
         $startMonth = $now->copy()->subMonths(5)->startOfMonth();
@@ -73,6 +76,7 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', [
             'totalUsers' => $totalUsers,
+            'totalPengguna' => $totalPengguna,
             'jumlahPembeli' => $jumlahPembeli,
             'jumlahPenjual' => $jumlahPenjual,
             'jumlahAdmin' => $jumlahAdmin,
@@ -81,6 +85,8 @@ class DashboardController extends Controller
             'pesananHariIni' => $pesananHariIni,
             'pendapatanBulanIni' => $pendapatanBulanIni,
             'pembayaranMenunggu' => $pembayaranMenunggu,
+            'pembayaranPerluVerifikasi' => $pembayaranPerluVerifikasi,
+            'totalPesanan' => $totalPesanan,
             'chartLabels' => $chartLabels,
             'chartRevenue' => $chartRevenue,
             'chartOrders' => $chartOrders,
