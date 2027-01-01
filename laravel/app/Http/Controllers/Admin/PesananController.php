@@ -10,7 +10,7 @@ class PesananController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Pesanan::with(['pembeli.user', 'details'])
+        $query = Pesanan::with(['pembeli.user', 'detailPesanans'])
             ->latest('tanggal_pesan');
 
         if ($request->filled('status')) {
@@ -38,7 +38,7 @@ class PesananController extends Controller
 
     public function show(Pesanan $pesanan)
     {
-        $pesanan->load(['pembeli.user', 'details.produk']);
+        $pesanan->load(['pembeli.user', 'detailPesanans.produk']);
 
         return view('admin.pesanan.detail', compact('pesanan'));
     }

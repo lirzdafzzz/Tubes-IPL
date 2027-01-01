@@ -68,7 +68,7 @@
                         <td>
                             {{ $pesanan->tanggal_pesan ? \Carbon\Carbon::parse($pesanan->tanggal_pesan)->format('d M Y, H:i') : '-' }}
                         </td>
-                        <td>{{ $pesanan->details->sum('jumlah') }} item</td>
+                        <td>{{ $pesanan->detailPesanans->sum('jumlah') }} item</td>
                         <td>Rp {{ number_format((float) $pesanan->total_harga, 0, ',', '.') }}</td>
                         <td>
                             <span class="status-pill {{ $statusClass }}">

@@ -98,7 +98,7 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse ($pesanan->details as $detail)
+                @forelse ($pesanan->detailPesanans as $detail)
                     @php
                         $subtotal = (float) $detail->jumlah * (float) $detail->harga_satuan;
                     @endphp
